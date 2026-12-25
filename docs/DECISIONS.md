@@ -1,0 +1,71 @@
+# Decisions
+
+Status: **v0.2, updated 25 Dec 2026 after the owner's latest answers.** Supersedes v0.1.
+
+Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change) or **Open** (needs an answer or a check).
+
+## Stack and hosting
+
+**D-01. Modular monolith: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + Supabase (Postgres, Auth, Storage).** Decided.
+
+**D-02. Source on GitHub (`aounnnr/thegymstore`), hosted on Netlify free plan; the owner deploys.** Decided. Work happens on branches and pull requests; the owner merges to `main`. Vercel Hobby is non-commercial, so it is not used.
+
+**D-03. No custom domain at the start.** Decided. Free Netlify subdomain until the owner buys one.
+
+**D-04. English-only storefront, PKR currency, Cash on Delivery.** Decided.
+
+**D-05. Supabase is the development database.** Decided. The owner created the project and keeps keys in a local `.env`. This workspace cannot reach Supabase (network allowlist), so migrations are plain SQL files in `supabase/migrations/` that the owner runs in the Supabase SQL editor, in order. They are tested here on a local Postgres. The Supabase-GitHub integration is not used.
+
+## Customers and checkout
+
+**D-06. Customers may check out as guests, or sign up and log in.** Decided. Accounts: email + password and Google login. Email confirmation and password reset need an email service and are **deferred** (see O-3). Guest orders are tied to the phone number; account orders to the account.
+
+**D-07. Orders are verified by the owner calling the customer. No WhatsApp or email verification in this version.** Decided 25 Dec 2026, replacing the earlier WhatsApp reverse-flow design. Every order arrives as `pending_verification`. The owner calls, then marks it `confirmed`, `unverified` (no answer or denied) or `cancelled`. The order structure keeps a confirmation record (method, time, note, call attempts), so WhatsApp or email verification can be added later without a rebuild. All WhatsApp webhook, code and email-OTP parts are removed from the plan.
+
+**D-08. Shipping fee is one admin setting: on/off plus an amount.** Decided. Shown as a separate "Shipping" line and added to the product total; off shows "Free shipping". No COD fee. Return charges and policies are defined by the owner later.
+
+**D-09. Fake-order guards:** Pakistani phone format validation, rate limits on checkout and tracking, idempotency key, and a flag on orders whose phone or address has earlier unverified, refused or cancelled orders. Assumption.
+
+## Suppliers
+
+**D-10. HHC is fully manual. No API, sync, import or credentials.** Decided. Supplier fields are ordinary product fields; HHC reference, courier and tracking are typed by hand.
+
+## Admin
+
+**D-11. One admin password protects the whole dashboard. No roles, no individual admin accounts.** Decided. Anyone with the password has full access to products, orders, settings, analytics and AI. Stored as a hash in server settings (`ADMIN_PASSWORD_HASH`), with a signed session cookie, rate-limited login and lockout. Consequence the owner accepted: history says "admin", not a name, and a leaked password means full access. Changing the password means changing the server setting.
+
+## Margin and analytics
+
+**D-12. Profit is calculated from entered costs and counts delivered orders.** Decided. Costs are copied onto each order when placed. The exact formula is finalised once HHC's shipping charges are known.
+
+**D-13. A Shopify-style analytics dashboard with AI-written insights.** Decided. Numbers come from SQL, never from AI. AI only explains them. Built after the core store works.
+
+## AI
+
+**D-14. AI is used for product titles, product meta descriptions, chatbots (customer + admin helper) and analytics insights.** Decided. Not for product descriptions, images, prices, categories, tags or marketing. The chatbot is built right after the prototype.
+
+**D-15. Providers: Groq first, OpenAI second, automatic failover.** Decided 25 Dec 2026. The owner's first key is a **Groq** key (prefix `gsk_`, Llama models), not an xAI Grok key. If both fail, only the AI feature shows "Something went wrong, try again in X minutes". Model names are settings, not code. Keys live only in server environment variables. Groq's current limits and terms are unchecked (O-5).
+
+**D-16. AI never publishes or acts alone.** Decided. Outputs are suggestions an admin saves. No customer personal data goes to providers.
+
+## SEO
+
+**D-17. On-site SEO is built in:** page titles and meta descriptions, Open Graph and Twitter cards, canonical URLs, sitemap, robots, product structured data, clean URLs, fast images. Backlinks cannot be created by code; the owner earns them through his own marketing, and no bought or spammy links are used. Decided.
+
+## Process and data
+
+**D-18. Documents are files in `docs/`, never database rows.** Decided.
+
+**D-19. Rate limiting uses Postgres counters.** Assumption.
+
+## Open items
+
+| #   | Item                                                                                                                      | Needed before        |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| O-1 | HHC shipping and return charges.                                                                                          | Final margin formula |
+| O-2 | Supabase free plan: commercial-use terms unchecked; free projects pause when idle.                                        | Go-live              |
+| O-3 | Email service for signup confirmation, password reset (Gmail SMTP or Resend + domain). Gmail's daily limit is unverified. | Email features       |
+| O-4 | Google login needs a Google Cloud OAuth client entered in Supabase.                                                       | Google login         |
+| O-5 | Groq's current limits, pricing and terms.                                                                                 | AI module            |
+| O-6 | Owner-set return policy and charges.                                                                                      | Policy pages         |
+| O-7 | Rotate all development keys (they were shared in chat) before go-live.                                                    | Go-live              |
