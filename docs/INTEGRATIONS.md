@@ -23,7 +23,7 @@ The owner calls every customer and records the result. **WhatsApp and email veri
 | Used for | Product titles, meta descriptions, later chatbots and analytics insights | Same, as failover              |
 | Notes    | Key prefix `gsk_`; Llama models; limits and terms unchecked (O-5)        | Billed separately from ChatGPT |
 
-Rules: providers are tried in the admin-set order; quota, rate-limit and billing errors move to the next; if all fail, only the AI feature shows "Something went wrong, try again in X minutes". Model names are settings. Keys are server-side only. No customer personal data is sent. Usage is logged without prompt text. The owner funds both accounts and sets spending limits.
+Rules: providers are tried in the admin-set order; quota, rate-limit and billing errors move to the next; if all fail, only the AI feature shows "Something went wrong, try again in X minutes". Model names are settings (`ai_models` in the settings table, or `GROQ_MODEL` / `OPENAI_MODEL`); built-in defaults are only a fallback and were not checked against the providers' current model lists. Keys are server-side only. No customer personal data is sent. Usage is logged without prompt text. The owner funds both accounts and sets spending limits.
 
 ## 5. Payments
 

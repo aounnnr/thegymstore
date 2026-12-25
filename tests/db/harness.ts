@@ -15,6 +15,8 @@ create table auth.users (
 );
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create schema storage;
+create table storage.buckets (id text primary key, name text not null, public boolean not null default false);
 grant usage on schema public, auth to anon, authenticated, service_role;
 -- Supabase grants everything on new public tables to the API roles by default.
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
