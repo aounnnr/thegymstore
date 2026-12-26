@@ -217,3 +217,37 @@ describe("every public table has row level security on", () => {
     expect(r.rows).toEqual([]);
   });
 });
+
+describe("server access (regression: permission denied for table)", () => {
+  it("the service role can read and write every table in public", async () => {
+    const t = await db.query<{ relname: string }>(
+      `select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace
+       where n.nspname='public' and c.relkind='r' order by 1`,
+    );
+    expect(t.rows.length).toBeGreaterThanOrEqual(13);
+    for (const { relname } of t.rows) {
+      await as(db, "service_role", null, () =>
+        db.query(`select * from public.${relname} limit 1`),
+      );
+    }
+    await as(db, "service_role", null, () =>
+      db.query("insert into public.audit_logs(action) values ('grant-check')"),
+    );
+  });
+  it("browser roles still cannot read any table except a customer's own rows", async () => {
+    const t = await db.query<{ relname: string }>(
+      `select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace
+       where n.nspname='public' and c.relkind='r' and c.relname not in ('customer_profiles','customer_addresses') order by 1`,
+    );
+    for (const { relname } of t.rows) {
+      await denied(
+        as(db, "anon", null, () => db.query(`select * from public.${relname}`)),
+      );
+      await denied(
+        as(db, "authenticated", null, () =>
+          db.query(`select * from public.${relname}`),
+        ),
+      );
+    }
+  });
+});

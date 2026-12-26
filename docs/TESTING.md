@@ -14,6 +14,7 @@ The migrations are applied to a local in-process Postgres (PGlite) with stand-in
 - every table in `public` has Row Level Security on;
 - (Module 2) catalog base tables are closed to browser roles; the storefront views show only published products, active categories and public columns, and no view exposes supplier, fulfilment, cost or weight columns; slugs, statuses and prices are validated; `published_at` is set on publish;
 - (Module 3) orders: prices come only from the database, snapshots are copied, shipping is a separate amount (on and off), the same idempotency key returns one order, bad phones, quantities and unavailable or draft items are rejected, risk flags, every status rule (valid path, invalid jumps, required reason, HHC reference and courier, unique HHC reference), call outcomes, and public tracking (needs both order number and phone, leaks no cost, note, risk or supplier data); browser roles can read or run none of it. The tests were also checked by deliberately breaking the SQL three ways and confirming they fail;
+- (fix, 26 Dec) the local stand-in database now grants the API roles nothing by default, like newer Supabase projects, so a missing grant shows up as a failing test (the original bug: "permission denied for table orders" for the server);
 - a positive control shows the service role can read, so the denials are meaningful.
 
 Limit: this is a local stand-in, not Supabase itself. After running the SQL in Supabase, spot-check in the dashboard (Table Editor shows "RLS enabled" on every table).
