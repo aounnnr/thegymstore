@@ -1,6 +1,6 @@
 # Database
 
-Status: **v0.2, updated 25 Dec 2026.** Migrations so far: `0001_foundation.sql` (Module 1) and `0002_catalog.sql` (Module 2). Later modules are design only.
+Status: **v0.2, updated 25 Dec 2026.** Migrations so far: `0001_foundation.sql` (Module 1), `0002_catalog.sql` (Module 2) and `0003_orders.sql` (Module 3). Later modules are design only.
 
 Conventions: UUID primary keys, `created_at`/`updated_at`, money `numeric(12,2)` PKR, foreign keys indexed, schema changes only through numbered files in `supabase/migrations/`, Row Level Security enabled on every table.
 
@@ -26,14 +26,23 @@ Conventions: UUID primary keys, `created_at`/`updated_at`, money `numeric(12,2)`
 
 Public views (the only catalog data the browser can read): `storefront_categories`, `storefront_products` (with `price_from`, the cheapest available variant), `storefront_variants`, `storefront_images`. They show only published products and leave out supplier name, supplier reference, fulfilment notes, supplier cost and weight. Base tables are closed to browser roles. Image uploads and deletes happen only through the server.
 
+## 1c. Orders (Module 3, `0003_orders.sql`)
+
+| Table                  | Key columns                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Notes                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `customers`            | `id`, `phone` (unique, `+923XXXXXXXXX`), `name`, `notes`                                                                                                                                                                                                                                                                                                                                                                                                             | Contact record per phone number, not an account  |
+| `orders`               | `order_number` (`GS-1001`...), `idempotency_key` (unique), `user_id` (reserved for accounts), `status` (nine values), customer and delivery fields, `subtotal`, `shipping_fee_charged`, `total`, `confirmation_status`, `confirmed_at`, `confirmation_note`, `call_attempts`, `supplier_order_reference` (unique when set), courier and tracking fields, `actual_courier_cost`, `return_cost`, `other_cost`, `cancel_reason`, UTM fields, `risk_flag`, `risk_reason` | COD only                                         |
+| `order_items`          | title, variant text, quantity, `unit_price`, `unit_supplier_cost`, `weight_grams`                                                                                                                                                                                                                                                                                                                                                                                    | Copied from the catalog when the order is placed |
+| `order_status_history` | `from_status`, `to_status`, `note`, `created_at`                                                                                                                                                                                                                                                                                                                                                                                                                     | One row per change and per recorded call         |
+
+All four tables are closed to browser roles, because order items carry supplier cost. They are reached only through server-side functions (service role only):
+
+- `create_order`: one transaction. Re-prices every line from the database (the browser sends only variant ids and quantities), rejects unavailable or unpublished items, merges duplicate lines, adds the shipping fee from settings as its own amount, flags risky phones, and returns the existing order for a repeated idempotency key.
+- `change_order_status`: enforces the allowed moves (pending_verification to confirmed, unverified or cancelled; unverified to confirmed or cancelled; confirmed to submitted_to_supplier or cancelled; submitted_to_supplier to dispatched or cancelled; dispatched to delivered, refused or returned; refused or delivered to returned). Needs an HHC reference before submitted_to_supplier, a courier before dispatched, and a reason to cancel.
+- `record_call_outcome`: confirmed, no answer or denied. No answer or denied moves a pending order to unverified; a later call can still confirm.
+- `track_order`: order number plus phone returns customer-safe fields only (no costs, notes, risk or supplier data).
+
 ## 2. Later modules (design)
-
-**Orders:**
-
-- `customers`: contact record keyed by normalised phone, with notes.
-- `orders`: order number, idempotency key, optional `user_id`, `customer_id`, status (nine values), delivery fields, `subtotal`, `shipping_fee_charged`, `total`, confirmation fields (`confirmation_status`, `confirmed_at`, `confirmation_note`, `call_attempts`), HHC reference (unique when set), courier, tracking, actual courier cost, return cost, other cost, cancel reason, UTM fields, `risk_flag`.
-- `order_items`: snapshots of title, price, supplier cost, weight.
-- `order_status_history`: from, to, note, time.
 
 **Money:** `expenses`, analytics views.
 

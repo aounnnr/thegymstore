@@ -58,6 +58,10 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 
 **D-19. Rate limiting uses Postgres counters.** Assumption.
 
+## Build order (updated 26 Dec 2026)
+
+**D-20.** Module 3 builds the working order flow with guest checkout only (cart, checkout, call confirmation, tracking, admin orders). Customer accounts (email/password, Google, saved addresses, my orders) move to the next module. A visual design pass over the whole storefront follows right after, before the chatbot and analytics. Decided.
+
 ## Open items
 
 | #   | Item                                                                                                                      | Needed before        |

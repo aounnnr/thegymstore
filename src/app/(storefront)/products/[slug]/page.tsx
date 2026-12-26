@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductBySlug, getSettings } from "@/modules/storefront/queries";
 import { formatPkr } from "@/modules/catalog/helpers";
+import { AddToCart } from "@/modules/cart/add-to-cart";
 
 type Props = { params: Promise<{ slug: string }> };
 const siteUrl = () =>
@@ -52,7 +53,6 @@ export default async function ProductPage({ params }: Props) {
     );
   if (!found) notFound();
   const { product, variants, images } = found;
-  const available = variants.filter((v) => v.is_available);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -98,41 +98,41 @@ export default async function ProductPage({ params }: Props) {
       </div>
       <div className="space-y-4">
         <h1 className="text-2xl font-semibold">{product.title}</h1>
-        <ul className="space-y-2">
-          {variants.map((v) => {
-            const opts = Object.entries(v.options)
-              .map(([k, val]) => `${k}: ${val}`)
-              .join(", ");
-            return (
-              <li
-                key={v.id}
-                className="flex items-center justify-between rounded border p-2 text-sm"
-              >
-                <span>{opts || "Standard"}</span>
-                <span className="text-right">
-                  {v.compare_at_price !== null && (
-                    <s className="mr-2 text-neutral-400">
-                      {formatPkr(v.compare_at_price)}
-                    </s>
-                  )}
-                  <strong>{formatPkr(v.selling_price)}</strong>
-                  {!v.is_available && (
-                    <span className="ml-2 text-red-600">Out of stock</span>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        {available.length > 0 && (
-          <p className="rounded bg-neutral-50 p-3 text-sm text-neutral-700">
-            Online ordering is opening soon.{" "}
-            {settings?.shipping_fee_enabled
-              ? `Shipping: ${formatPkr(settings.shipping_fee_amount)}.`
-              : "Free shipping."}{" "}
-            Cash on delivery.
+        {variants.some(
+          (v) =>
+            v.compare_at_price !== null && v.compare_at_price > v.selling_price,
+        ) && (
+          <p className="text-sm text-neutral-500">
+            {variants
+              .filter(
+                (v) =>
+                  v.compare_at_price !== null &&
+                  v.compare_at_price > v.selling_price,
+              )
+              .map((v) => (
+                <s key={v.id} className="mr-2">
+                  {formatPkr(v.compare_at_price as number)}
+                </s>
+              ))}
           </p>
         )}
+        <AddToCart
+          variants={variants.map((v) => ({
+            id: v.id,
+            label:
+              Object.entries(v.options)
+                .map(([k, val]) => `${k}: ${val}`)
+                .join(", ") || "Standard",
+            price: formatPkr(v.selling_price),
+            available: v.is_available,
+          }))}
+        />
+        <p className="rounded bg-neutral-50 p-3 text-sm text-neutral-700">
+          {settings?.shipping_fee_enabled
+            ? `Shipping: ${formatPkr(settings.shipping_fee_amount)}.`
+            : "Free shipping."}{" "}
+          Cash on delivery. We confirm every order by phone.
+        </p>
         {product.description && (
           <div className="whitespace-pre-line text-neutral-800">
             {product.description}

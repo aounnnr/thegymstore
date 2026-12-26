@@ -20,6 +20,7 @@ export default async function PanelLayout({
           <Link href="/admin" className="font-semibold">
             Store admin
           </Link>
+          <Link href="/admin/orders">Orders</Link>
           <Link href="/admin/products">Products</Link>
           <Link href="/admin/categories">Categories</Link>
           <Link href="/" target="_blank" className="text-neutral-500">

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getCategories, getSettings } from "@/modules/storefront/queries";
+import { CartLink } from "@/modules/cart/cart-link";
+import { UtmCapture } from "@/modules/cart/utm-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ export default async function StorefrontLayout({
   const name = settings?.store_name ?? "TheGYMStore";
   return (
     <>
+      <UtmCapture />
       <header className="border-b">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/" className="text-lg font-semibold">
@@ -27,6 +30,8 @@ export default async function StorefrontLayout({
                 {c.name}
               </Link>
             ))}
+            <Link href="/track">Track order</Link>
+            <CartLink />
           </nav>
         </div>
       </header>
