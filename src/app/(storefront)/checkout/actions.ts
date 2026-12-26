@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getCustomer } from "@/lib/customer";
 import { clientIp } from "@/lib/request-ip";
 import { quoteCart } from "@/modules/cart/quote";
 import type { Quote } from "@/modules/cart/cart";
@@ -62,7 +63,9 @@ export async function placeOrderAction(
         fields: keep(fd),
       };
     }
+    const customer = await getCustomer();
     const r = await placeOrder({
+      userId: customer?.id ?? null,
       idempotencyKey: v.idempotency_key,
       name: v.name,
       phone: v.phone,
