@@ -73,3 +73,11 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 | O-5 | Groq's current limits, pricing and terms.                                                                                 | AI module            |
 | O-6 | Owner-set return policy and charges.                                                                                      | Policy pages         |
 | O-7 | Rotate all development keys (they were shared in chat) before go-live.                                                    | Go-live              |
+
+## Module 4 — Customer accounts (built)
+- Email/password signup and login via Supabase Auth; optional Google login (button shown only when `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED=true`).
+- Guest checkout still works. Logged-in customers get checkout prefilled from their profile/default address, and the order gets `user_id`.
+- Guest orders are NEVER auto-linked to accounts by phone (phone is unverified, so anyone could claim another person's orders).
+- Supabase "Confirm email" must be OFF for now (no email service yet). Password reset is deferred until an email service exists.
+- No new SQL migration is needed; accounts use tables from 0001/0003/0004.
+- Not verified against real Supabase Auth or Google (this workspace cannot reach them); DB/RLS rules are covered by `tests/db/accounts.test.ts`.

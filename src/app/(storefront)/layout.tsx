@@ -31,6 +31,7 @@ export default async function StorefrontLayout({
               </Link>
             ))}
             <Link href="/track">Track order</Link>
+            <Link href="/account">Account</Link>
             <CartLink />
           </nav>
         </div>
