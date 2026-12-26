@@ -66,6 +66,30 @@ describe("productSchema", () => {
     expect(r.category_id).toBeNull();
     expect(r.seo_title).toBeNull();
   });
+  it("accepts the short Add product form (title and supplier only) with defaults", () => {
+    const r = productSchema.safeParse({
+      title: "Gym Shirt",
+      supplier_name: "HHC",
+      status: "draft",
+    });
+    expect(r.success).toBe(true);
+    if (r.success)
+      expect(r.data).toMatchObject({
+        slug: "gym-shirt",
+        description: "",
+        tags: [],
+        category_id: null,
+        seo_title: null,
+        supplier_name: "HHC",
+      });
+  });
+  it("still requires a title and a valid status even when other fields are missing", () => {
+    expect(
+      productSchema.safeParse({ supplier_name: "HHC", status: "draft" })
+        .success,
+    ).toBe(false);
+    expect(productSchema.safeParse({ title: "Gym Shirt" }).success).toBe(false);
+  });
   it("rejects short titles and unknown status", () => {
     expect(productSchema.safeParse({ ...base, title: "ab" }).success).toBe(
       false,
