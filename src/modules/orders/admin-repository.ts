@@ -88,13 +88,19 @@ export interface HistoryRow {
 }
 
 const db = () => serviceClient();
-const fail = (m: string): never => {
-  throw new Error(m);
+const fail = (
+  m: string,
+  err?: { code?: string; message?: string } | null,
+): never => {
+  console.error("[database]", m, err?.code ?? "", err?.message ?? "");
+  throw new Error(
+    err ? `${m} (${[err.code, err.message].filter(Boolean).join(": ")})` : m,
+  );
 };
 
 export async function countByStatus(): Promise<Record<string, number>> {
   const { data, error } = await db().from("orders").select("status");
-  if (error) fail("Could not load orders.");
+  if (error) fail("Could not load orders.", error);
   const out: Record<string, number> = {};
   for (const r of (data ?? []) as { status: string }[])
     out[r.status] = (out[r.status] ?? 0) + 1;
@@ -124,7 +130,7 @@ export async function listOrders(f: {
       );
   }
   const { data, error } = await q;
-  if (error) fail("Could not load orders.");
+  if (error) fail("Could not load orders.", error);
   return (data ?? []) as Pick<
     OrderRow,
     | "id"
@@ -154,7 +160,8 @@ export async function getOrder(id: string) {
       .eq("order_id", id)
       .order("created_at"),
   ]);
-  if (o.error || i.error || h.error) fail("Could not load the order.");
+  if (o.error || i.error || h.error)
+    fail("Could not load the order.", o.error ?? i.error ?? h.error);
   if (!o.data) return null;
   return {
     order: o.data as OrderRow,

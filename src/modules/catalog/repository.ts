@@ -42,7 +42,10 @@ export interface ProductRow extends ProductInput {
 function fail(error: { message: string; code?: string } | null): never {
   if (error?.code === "23505")
     throw new Error("That slug or SKU is already used. Choose another.");
-  throw new Error("Could not save. Please try again.");
+  console.error("[database]", error?.code ?? "", error?.message ?? "");
+  throw new Error(
+    `Could not complete the request (${[error?.code, error?.message].filter(Boolean).join(": ") || "unknown error"})`,
+  );
 }
 
 const db = () => serviceClient();
