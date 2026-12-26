@@ -1,6 +1,6 @@
 # Database
 
-Status: **v0.2, updated 25 Dec 2026.** Migrations so far: `0001_foundation.sql` (Module 1), `0002_catalog.sql` (Module 2) and `0003_orders.sql` (Module 3). Later modules are design only.
+Status: **v0.2, updated 25 Dec 2026.** Migrations so far: `0001_foundation.sql` (Module 1), `0002_catalog.sql` (Module 2) and `0003_orders.sql` (Module 3) and `0004_api_grants.sql` (server permissions on all tables, including future ones). Later modules are design only.
 
 Conventions: UUID primary keys, `created_at`/`updated_at`, money `numeric(12,2)` PKR, foreign keys indexed, schema changes only through numbered files in `supabase/migrations/`, Row Level Security enabled on every table.
 
