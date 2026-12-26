@@ -11,7 +11,15 @@ import { UTM_KEY } from "./utm-capture";
 
 const input = "w-full rounded border border-neutral-300 px-3 py-2";
 
-export function CheckoutForm() {
+export function CheckoutForm({
+  prefill,
+  email,
+  signedIn,
+}: {
+  prefill?: Record<string, string>;
+  email: string | null;
+  signedIn: boolean;
+}) {
   const { cart, quote, failed, loading } = useQuote();
   const [state, action, pending] = useActionState<CheckoutState, FormData>(
     placeOrderAction,
@@ -57,6 +65,29 @@ export function CheckoutForm() {
   return (
     <form action={action} className="grid gap-8 md:grid-cols-[1fr_20rem]">
       <div className="space-y-3">
+        <p className="text-sm text-neutral-600">
+          {signedIn ? (
+            <>Logged in as {email}. Your saved details are filled in.</>
+          ) : (
+            <>
+              Checking out as a guest.{" "}
+              <Link
+                href="/account/login?next=%2Fcheckout"
+                className="underline"
+              >
+                Log in
+              </Link>{" "}
+              or{" "}
+              <Link
+                href="/account/signup?next=%2Fcheckout"
+                className="underline"
+              >
+                create an account
+              </Link>{" "}
+              to save your details.
+            </>
+          )}
+        </p>
         <input type="hidden" name="idempotency_key" value={key} />
         <input type="hidden" name="cart" value={JSON.stringify(cart)} />
         {["utm_source", "utm_medium", "utm_campaign"].map((k) => (
@@ -66,7 +97,7 @@ export function CheckoutForm() {
           Full name
           <input
             name="name"
-            defaultValue={state.fields?.name}
+            defaultValue={state.fields?.name ?? prefill?.name}
             required
             autoComplete="name"
             className={input}
@@ -76,7 +107,7 @@ export function CheckoutForm() {
           Mobile number
           <input
             name="phone"
-            defaultValue={state.fields?.phone}
+            defaultValue={state.fields?.phone ?? prefill?.phone}
             type="tel"
             required
             autoComplete="tel"
@@ -92,7 +123,7 @@ export function CheckoutForm() {
           City
           <input
             name="city"
-            defaultValue={state.fields?.city}
+            defaultValue={state.fields?.city ?? prefill?.city}
             required
             autoComplete="address-level2"
             className={input}
@@ -102,7 +133,7 @@ export function CheckoutForm() {
           Full address
           <textarea
             name="address"
-            defaultValue={state.fields?.address}
+            defaultValue={state.fields?.address ?? prefill?.address}
             required
             rows={3}
             autoComplete="street-address"
@@ -113,7 +144,7 @@ export function CheckoutForm() {
           Nearby landmark (optional)
           <input
             name="landmark"
-            defaultValue={state.fields?.landmark}
+            defaultValue={state.fields?.landmark ?? prefill?.landmark}
             className={input}
           />
         </label>
