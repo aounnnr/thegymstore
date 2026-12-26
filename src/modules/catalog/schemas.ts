@@ -2,8 +2,10 @@ import { z } from "zod";
 import { parseOptions, parseTags, slugify } from "./helpers";
 
 const text = (max: number) => z.string().trim().max(max);
+// A missing optional field counts as empty, so a form may send only the fields it shows.
+const lenient = (max: number) => text(max).default("");
 const optText = (max: number) =>
-  text(max).transform((v) => (v === "" ? null : v));
+  lenient(max).transform((v) => (v === "" ? null : v));
 const money = z
   .string()
   .trim()
@@ -16,7 +18,7 @@ const money = z
 export const categorySchema = z
   .object({
     name: text(80).min(1, "Name is required"),
-    slug: text(80),
+    slug: lenient(80),
     sort_order: z.coerce.number().int().min(0).max(9999).default(0),
   })
   .transform((v) => ({ ...v, slug: slugify(v.slug || v.name) }))
@@ -28,15 +30,16 @@ export const categorySchema = z
 export const productSchema = z
   .object({
     title: text(150).min(3, "Title needs at least 3 characters"),
-    slug: text(80),
-    description: text(10000),
+    slug: lenient(80),
+    description: lenient(10000),
     status: z.enum(["draft", "published", "archived"]),
     category_id: z
       .string()
       .uuid()
       .or(z.literal(""))
+      .default("")
       .transform((v) => v || null),
-    tags: z.string().transform(parseTags),
+    tags: z.string().default("").transform(parseTags),
     seo_title: optText(70),
     meta_description: optText(170),
     supplier_name: optText(120),
