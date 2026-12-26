@@ -106,7 +106,10 @@ export async function listProducts(
     q = q.order("price_from", { ascending: false, nullsFirst: false });
   else q = q.order("published_at", { ascending: false });
   const { data, error } = await q.limit(opts.limit ?? 48);
-  if (error) throw new Error("Could not load products");
+  if (error) {
+    console.error("[database] products", error.code, error.message);
+    throw new Error("Could not load products");
+  }
   return attachImages((data ?? []) as Omit<StoreProduct, "image">[]);
 }
 
@@ -119,7 +122,10 @@ export async function getProductBySlug(slug: string) {
     )
     .eq("slug", slug)
     .maybeSingle();
-  if (error) throw new Error("Could not load product");
+  if (error) {
+    console.error("[database] product", error.code, error.message);
+    throw new Error("Could not load product");
+  }
   if (!data) return null;
   const [v, i] = await Promise.all([
     c

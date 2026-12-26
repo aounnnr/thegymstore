@@ -8,13 +8,24 @@ import {
 
 export default async function AdminHome() {
   await requireAdmin();
-  const counts = await countByStatus().catch(() => null);
+  let counts: Record<string, number> | null = null;
+  let detail = "";
+  try {
+    counts = await countByStatus();
+  } catch (e) {
+    detail = e instanceof Error ? e.message : "";
+  }
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
       {counts === null ? (
         <p role="alert" className="text-red-600">
           Could not load order counts. Check the database connection.
+          {detail && (
+            <span className="mt-1 block text-sm text-neutral-400">
+              Details: {detail}
+            </span>
+          )}
         </p>
       ) : (
         <>
