@@ -1,8 +1,9 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
+import { clientIp } from "@/lib/request-ip";
 import { serviceClient } from "@/lib/supabase/service";
 import { attemptLogin } from "@/lib/admin/login";
 import {
@@ -27,11 +28,7 @@ export async function loginAction(
   const password = String(formData.get("password") ?? "");
   if (!password || password.length > 200) return { error: MESSAGES.invalid };
 
-  const h = await headers();
-  const ip =
-    h.get("x-nf-client-connection-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
+  const ip = await clientIp();
 
   const result = await attemptLogin(password, ip, {
     passwordHash: process.env.ADMIN_PASSWORD_HASH,

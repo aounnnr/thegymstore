@@ -19,7 +19,7 @@ npm run dev                 # http://localhost:3000, admin at /admin
 
 ## Database
 
-Open your Supabase project, go to SQL Editor, and run each file in `supabase/migrations/` in numeric order, once. Currently: `0001_foundation.sql`, then `0002_catalog.sql`. Never edit a file that has already run; changes come as a new numbered file.
+Open your Supabase project, go to SQL Editor, and run each file in `supabase/migrations/` in numeric order, once. Currently: `0001_foundation.sql`, `0002_catalog.sql`, then `0003_orders.sql`. Never edit a file that has already run; changes come as a new numbered file.
 
 ## Checks
 
