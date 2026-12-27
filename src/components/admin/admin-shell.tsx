@@ -77,13 +77,10 @@ export function AdminShell({
             <p className="text-xs text-[var(--a-muted)]">Pakistan Admin</p>
           </div>
         </div>
-        <nav
-          aria-label="Admin"
-          className="flex-1 space-y-0.5 overflow-y-auto p-2"
-        >
+        <nav aria-label="Admin" className="flex-1 overflow-y-auto py-2">
           {NAV.map((n) => {
             const active = section?.label === n.label;
-            const cls = `flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors`;
+            const cls = `flex items-center gap-3 border-l-2 px-3.5 py-3 text-sm font-semibold transition-colors`;
             const inner = (
               <>
                 <Icon
@@ -91,14 +88,14 @@ export function AdminShell({
                   size={18}
                   className={active ? "text-[var(--a-primary)]" : ""}
                 />
-                <span className="flex-1">{n.label}</span>
+                <span className="flex-1 whitespace-nowrap">{n.label}</span>
                 {n.badge && pending > 0 && (
                   <span className="rounded-full bg-[var(--a-primary)] px-2 py-0.5 text-xs font-bold text-white">
                     {pending}
                   </span>
                 )}
                 {!n.href && (
-                  <span className="rounded bg-[var(--a-elev)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                  <span className="rounded bg-[var(--a-elev)] px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide">
                     Soon
                   </span>
                 )}
@@ -109,7 +106,7 @@ export function AdminShell({
                 key={n.label}
                 href={n.href}
                 onClick={() => setOpen(false)}
-                className={`${cls} ${active ? "border-[#68000a] bg-[#410007] text-white" : "border-transparent text-[var(--a-muted)] hover:bg-[var(--a-elev)] hover:text-white"}`}
+                className={`${cls} ${active ? "border-[var(--a-primary)] bg-[#410007] text-white" : "border-transparent text-[var(--a-muted)] hover:bg-[var(--a-elev)] hover:text-white"}`}
               >
                 {inner}
               </Link>
@@ -125,11 +122,11 @@ export function AdminShell({
             );
           })}
         </nav>
-        <div className="space-y-1 border-t border-[var(--a-line)] p-2">
+        <div className="border-t border-[var(--a-line)] py-2">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--a-muted)] hover:bg-[var(--a-elev)] hover:text-white"
+            className="flex items-center gap-3 border-l-2 border-transparent px-4 py-3 text-sm font-semibold text-[var(--a-muted)] hover:bg-[var(--a-elev)] hover:text-white"
           >
             <Icon name="storefront" size={18} />
             View store
@@ -144,7 +141,7 @@ export function AdminShell({
           <form action={logout}>
             <button
               type="submit"
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--a-primary)] hover:bg-[var(--a-elev)]"
+              className="flex w-full items-center gap-3 border-l-2 border-transparent px-4 py-3 text-sm font-semibold text-[var(--a-primary)] hover:bg-[var(--a-elev)]"
             >
               <Icon name="logout" size={18} />
               Logout
