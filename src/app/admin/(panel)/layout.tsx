@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { AdminShell } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/lib/admin/auth";
+import { countByStatus } from "@/modules/orders/admin-repository";
 import { logoutAction } from "./actions";
 
 export const metadata = {
@@ -13,27 +14,12 @@ export default async function PanelLayout({
   children: React.ReactNode;
 }) {
   await requireAdmin(); // second check, in addition to the proxy
+  const pending = await countByStatus()
+    .then((c) => c.pending_verification ?? 0)
+    .catch(() => 0);
   return (
-    <div className="min-h-screen">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3">
-        <nav className="flex items-center gap-5 text-sm">
-          <Link href="/admin" className="font-semibold">
-            Store admin
-          </Link>
-          <Link href="/admin/orders">Orders</Link>
-          <Link href="/admin/products">Products</Link>
-          <Link href="/admin/categories">Categories</Link>
-          <Link href="/" target="_blank" className="text-neutral-500">
-            View store
-          </Link>
-        </nav>
-        <form action={logoutAction}>
-          <button type="submit" className="text-sm underline">
-            Sign out
-          </button>
-        </form>
-      </header>
-      <div className="mx-auto max-w-5xl p-6">{children}</div>
-    </div>
+    <AdminShell pending={pending} logout={logoutAction}>
+      {children}
+    </AdminShell>
   );
 }

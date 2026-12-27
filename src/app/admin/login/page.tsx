@@ -11,8 +11,14 @@ export default async function LoginPage() {
   if (await isAdmin()) redirect("/admin");
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4">
-      <h1 className="text-2xl font-semibold">Admin sign in</h1>
-      <LoginForm />
+      <div>
+        <p className="font-[Mulish] text-sm font-bold">THE GYM STORE</p>
+        <p className="text-xs text-[var(--a-muted)]">Pakistan Admin</p>
+      </div>
+      <div className="card space-y-5">
+        <h1>Admin sign in</h1>
+        <LoginForm />
+      </div>
     </main>
   );
 }
