@@ -88,3 +88,10 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 - Limits: 20 messages per 10 minutes per visitor address, 600 per hour for the whole store; fails closed if the counter is unreadable. Messages capped at 500 chars, last 8 turns kept.
 - Logged in `ai_generations` as feature `customer_chat` (no message text stored). Conversations are not saved. No SQL needed.
 - Not tested against real Groq/OpenAI from this workspace; answer quality must be checked by the owner.
+
+## Module 6 — Admin AI helper (built)
+- Round chat button on every admin page. Admin only (login required, same session check as the panel).
+- It is told live totals only: product and category counts, orders per status, shipping setting, public product titles and prices. It never receives customer names, phones, addresses, order details or supplier costs.
+- It explains the panel and order workflow and suggests product titles and meta descriptions. It cannot change anything; suggestions are applied by the owner.
+- Same AI failover as everything else (Groq models in order, then OpenAI). Limit: 60 AI requests per hour in total for the admin (shared with the product title suggestion button), fails closed. Logged as feature `admin_chat` without message text. No SQL needed.
+- Not tested against real Groq/OpenAI from this workspace.

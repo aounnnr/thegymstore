@@ -12,7 +12,8 @@ import {
 import { cleanMessages } from "@/modules/chat/context";
 import { answerChat } from "@/modules/chat/service";
 
-export type ChatReply = { reply: string } | { error: string };
+export type { ChatReply } from "@/modules/chat/types";
+import type { ChatReply } from "@/modules/chat/types";
 
 const GENERIC = "Something went wrong. Please try again in a few minutes.";
 

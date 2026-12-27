@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { chatAction } from "@/app/(storefront)/chat/actions";
+import type { ChatReply } from "./types";
 import type { ChatMessage } from "./context";
-
-const GREETING = "Hi! Ask me about our products, delivery or cash on delivery.";
 
 /** Turns /products/slug paths into links. Everything else stays plain text. */
 function renderText(text: string) {
@@ -20,7 +18,17 @@ function renderText(text: string) {
   );
 }
 
-export function ChatWidget() {
+export function ChatWidget({
+  action,
+  title = "Chat with us",
+  greeting = "Hi! Ask me about our products, delivery or cash on delivery.",
+  placeholder = "Type your question",
+}: {
+  action: (messages: ChatMessage[]) => Promise<ChatReply>;
+  title?: string;
+  greeting?: string;
+  placeholder?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
@@ -41,7 +49,7 @@ export function ChatWidget() {
     setText("");
     setError(null);
     start(async () => {
-      const r = await chatAction(next);
+      const r = await action(next);
       if ("reply" in r)
         setMessages([...next, { role: "assistant", content: r.reply }]);
       else setError(r.error);
@@ -52,14 +60,14 @@ export function ChatWidget() {
     <div className="fixed bottom-4 right-4 z-20 flex flex-col items-end gap-2">
       {open && (
         <section
-          aria-label="Chat with us"
+          aria-label={title}
           className="flex h-[28rem] max-h-[75vh] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--soft)] shadow-xl"
         >
           <header className="bg-[var(--brand)] px-4 py-3 text-sm font-semibold uppercase tracking-wider text-white">
-            Chat with us
+            {title}
           </header>
           <div className="flex-1 space-y-3 overflow-y-auto p-3 text-sm">
-            <p className="rounded-xl bg-[var(--soft)] p-2">{GREETING}</p>
+            <p className="rounded-xl bg-[var(--soft)] p-2">{greeting}</p>
             {messages.map((m, i) => (
               <p
                 key={i}
@@ -82,7 +90,7 @@ export function ChatWidget() {
               onChange={(e) => setText(e.target.value)}
               maxLength={500}
               aria-label="Your message"
-              placeholder="Type your question"
+              placeholder={placeholder}
               className="min-w-0 flex-1"
             />
             <button className="btn" disabled={pending || !text.trim()}>

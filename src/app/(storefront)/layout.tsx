@@ -9,6 +9,7 @@ import { PageShell } from "@/components/store/page-shell";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
 import { formatPkr } from "@/modules/catalog/helpers";
+import { chatAction } from "@/app/(storefront)/chat/actions";
 import { ChatWidget } from "@/modules/chat/chat-widget";
 import { UtmCapture } from "@/modules/cart/utm-capture";
 import { getCategories, getSettings } from "@/modules/storefront/queries";
@@ -30,7 +31,7 @@ export default async function StorefrontLayout({
   return (
     <div className="store flex min-h-screen flex-1 flex-col bg-surface font-body text-on-surface antialiased selection:bg-primary selection:text-on-primary">
       <UtmCapture />
-      <ChatWidget />
+      <ChatWidget action={chatAction} />
       <SiteHeader />
       <PageShell>{children}</PageShell>
       <SiteFooter categories={categories} shippingNote={shippingNote} />
