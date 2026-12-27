@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCategories, getSettings } from "@/modules/storefront/queries";
+import { Wordmark } from "@/components/wordmark";
 import { CartLink } from "@/modules/cart/cart-link";
 import { UtmCapture } from "@/modules/cart/utm-capture";
 
@@ -18,14 +19,14 @@ export default async function StorefrontLayout({
   return (
     <>
       <UtmCapture />
-      <header className="sticky top-0 z-10 border-b border-[var(--line)] bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b-2 border-[var(--brand)] bg-black text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/" className="text-xl font-bold tracking-tight">
-            {name}
+          <Link href="/" aria-label={name} className="text-xl">
+            <Wordmark className="text-2xl" />
           </Link>
           <nav
             aria-label="Main"
-            className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-neutral-600 [&_a:hover]:text-black"
+            className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-neutral-300 [&_a:hover]:text-white"
           >
             <Link href="/products">All products</Link>
             {categories.slice(0, 5).map((c) => (
@@ -35,7 +36,7 @@ export default async function StorefrontLayout({
             ))}
             <Link href="/track">Track order</Link>
             <Link href="/account">Account</Link>
-            <span className="font-semibold text-black">
+            <span className="font-semibold text-white">
               <CartLink />
             </span>
           </nav>
@@ -44,10 +45,10 @@ export default async function StorefrontLayout({
       <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         {children}
       </div>
-      <footer className="mt-8 border-t border-[var(--line)] bg-[var(--soft)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-neutral-600">
+      <footer className="mt-8 border-t border-[var(--line)] bg-black text-neutral-300">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-sm">
           <div>
-            <p className="font-semibold text-black">{name}</p>
+            <p className="font-semibold text-white">{name}</p>
             <p>Cash on delivery across Pakistan.</p>
           </div>
           <nav aria-label="Footer" className="flex gap-5">

@@ -15,17 +15,26 @@ export default async function Home() {
   const products = await listProducts({ limit: 12 }).catch(() => null);
   return (
     <main className="space-y-10">
-      <section className="rounded-2xl bg-[var(--soft)] px-6 py-12 md:px-12 md:py-16">
-        <h1 className="max-w-xl text-3xl font-bold tracking-tight md:text-5xl">
-          Gym and fitness products
-        </h1>
-        <p className="mt-3 max-w-md text-neutral-600">
-          Quality gear delivered to your door. Pay cash on delivery anywhere in
-          Pakistan.
-        </p>
-        <Link href="/products" className="btn mt-6">
-          Shop all products
-        </Link>
+      <section className="relative overflow-hidden rounded-2xl bg-black text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/hero.jpg"
+          alt=""
+          className="absolute inset-y-0 left-0 hidden h-full w-auto md:block"
+        />
+        <div className="relative px-6 py-12 md:ml-[34%] md:px-10 md:py-20">
+          <h1 className="text-3xl font-black uppercase italic tracking-tight md:text-5xl">
+            Train <span className="text-[var(--brand)]">•</span> Fit{" "}
+            <span className="text-[var(--brand)]">•</span> Live better
+          </h1>
+          <p className="mt-3 max-w-md text-neutral-300">
+            Premium fitness gear, trusted quality, fast delivery across
+            Pakistan. Pay cash on delivery.
+          </p>
+          <Link href="/products" className="btn mt-6">
+            Shop all products
+          </Link>
+        </div>
       </section>
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Latest products</h2>
