@@ -5,9 +5,10 @@
   --foreground: #111827;
   --muted: #6b7280;
   --line: #e5e7eb;
-  --soft: #f6f7f9;
-  --accent: #111827;
-  --accent-hover: #000000;
+  --soft: #e5e7eb33;
+  --brand: #e31837;
+  --accent: #e31837;
+  --accent-hover: #b91230;
   --focus: #2563eb;
 }
 
