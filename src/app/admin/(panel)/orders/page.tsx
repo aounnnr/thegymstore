@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StatusPill } from "@/components/admin/status-pill";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatPkr } from "@/modules/catalog/helpers";
 import {
@@ -107,13 +108,10 @@ export default async function OrdersPage({
                 <td className="p-2">{o.city}</td>
                 <td className="p-2">{formatPkr(o.total)}</td>
                 <td className="p-2">
-                  {STATUS_LABEL[o.status as OrderStatus]}
-                  {o.status === "pending_verification" ? (
-                    <span className="text-xs text-neutral-500">
-                      {" "}
-                      (call needed)
-                    </span>
-                  ) : null}
+                  <StatusPill
+                    status={o.status as OrderStatus}
+                    label={STATUS_LABEL[o.status as OrderStatus]}
+                  />
                 </td>
               </tr>
             ))}

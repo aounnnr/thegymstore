@@ -107,6 +107,19 @@ export async function countByStatus(): Promise<Record<string, number>> {
   return out;
 }
 
+export async function countCatalog(): Promise<{
+  products: number;
+  categories: number;
+}> {
+  const [p, c] = await Promise.all([
+    db().from("products").select("id", { count: "exact", head: true }),
+    db().from("categories").select("id", { count: "exact", head: true }),
+  ]);
+  if (p.error) fail("Could not load products.", p.error);
+  if (c.error) fail("Could not load categories.", c.error);
+  return { products: p.count ?? 0, categories: c.count ?? 0 };
+}
+
 export async function listOrders(f: {
   status?: string;
   q?: string;

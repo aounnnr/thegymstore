@@ -14,6 +14,8 @@
   },
   "dependencies": {
     "@fontsource/afacad-flux": "^6.0.0",
+    "@fontsource/mulish": "^6.0.1",
+    "@fontsource/radio-canada-big": "^6.0.1",
     "@fontsource/sofia-sans-semi-condensed": "^6.0.0",
     "@fontsource/source-code-pro": "^6.0.0",
     "@supabase/ssr": "^0.12.7",
