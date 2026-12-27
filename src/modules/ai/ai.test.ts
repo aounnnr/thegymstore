@@ -10,7 +10,7 @@ import { suggestProductText } from "./product-text";
 
 const config: AiConfig = {
   order: ["groq", "openai"],
-  models: { groq: "m-groq", openai: "m-openai" },
+  models: { groq: ["m-groq"], openai: ["m-openai"] },
   keys: { groq: "k1", openai: "k2" },
 };
 const good = JSON.stringify({
@@ -200,5 +200,61 @@ describe("provider request", () => {
     expect((init.headers as Record<string, string>).authorization).toBe(
       "Bearer secret",
     );
+  });
+});
+
+describe("multiple models per provider", () => {
+  const multi: AiConfig = {
+    order: ["groq", "openai"],
+    models: { groq: ["g1", "g2", "g3"], openai: ["o1"] },
+    keys: { groq: "k1", openai: "k2" },
+  };
+  const deps = (call: (c: { provider: string; model: string }) => unknown) => ({
+    config: multi,
+    log: async () => {},
+    call: (async (c: { provider: string; model: string }) => call(c)) as never,
+  });
+
+  it("moves to the next model when one fails, then to the next provider", async () => {
+    const seen: string[] = [];
+    const r = await generate(
+      "t",
+      { system: "s", user: "u" },
+      deps((c) => {
+        seen.push(c.model);
+        if (c.model !== "o1") throw new Error("limit");
+        return { text: "ok" };
+      }),
+    );
+    expect(seen).toEqual(["g1", "g2", "g3", "o1"]);
+    expect(r.model).toBe("o1");
+  });
+
+  it("uses the second model when the first is rate limited", async () => {
+    const { ProviderError } = await import("./providers");
+    const r = await generate(
+      "t",
+      { system: "s", user: "u" },
+      deps((c) => {
+        if (c.model === "g1") throw new ProviderError("rate_limited", 2);
+        return { text: "ok" };
+      }),
+    );
+    expect(r.model).toBe("g2");
+  });
+
+  it("skips the other models of a provider whose key is rejected", async () => {
+    const { ProviderError } = await import("./providers");
+    const seen: string[] = [];
+    await generate(
+      "t",
+      { system: "s", user: "u" },
+      deps((c) => {
+        seen.push(c.model);
+        if (c.provider === "groq") throw new ProviderError("auth_failed");
+        return { text: "ok" };
+      }),
+    );
+    expect(seen).toEqual(["g1", "o1"]);
   });
 });
