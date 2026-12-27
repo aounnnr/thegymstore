@@ -5,11 +5,22 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/store/icon";
 
-const NAV = [
+type NavItem = { href?: string; label: string; icon: string; badge?: boolean };
+// Items without an href are planned modules: shown as in the design, but not clickable yet.
+const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/products", label: "Products", icon: "inventory_2" },
   { href: "/admin/categories", label: "Categories", icon: "category" },
+  { label: "Inventory", icon: "warehouse" },
   { href: "/admin/orders", label: "Orders", icon: "shopping_bag", badge: true },
+  { label: "Customers", icon: "group" },
+  { label: "Suppliers", icon: "local_shipping" },
+  { label: "Discounts & Coupons", icon: "sell" },
+  { label: "Reviews", icon: "star" },
+  { label: "AI Assistant", icon: "auto_awesome" },
+  { label: "Analytics & Reports", icon: "bar_chart" },
+  { label: "Content Management", icon: "web" },
+  { label: "Settings", icon: "settings" },
 ];
 
 const TITLES: Record<string, string> = {
@@ -30,8 +41,10 @@ export function AdminShell({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const section = NAV.find((n) =>
-    n.href === "/admin" ? path === "/admin" : path.startsWith(n.href),
+  const section = NAV.find(
+    (n) =>
+      n.href &&
+      (n.href === "/admin" ? path === "/admin" : path.startsWith(n.href)),
   );
   const title = TITLES[section?.href ?? ""] ?? "Admin";
   const today = new Date().toLocaleDateString("en-GB", {
@@ -54,6 +67,9 @@ export function AdminShell({
         className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[var(--a-line)] bg-[var(--a-side)] transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex h-16 items-center gap-3 border-b border-[var(--a-line)] px-4">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--a-primary)]">
+            <Icon name="fitness_center" size={20} className="text-white" />
+          </span>
           <div>
             <p className="font-[Mulish] text-sm font-bold leading-tight">
               THE GYM STORE
@@ -61,16 +77,15 @@ export function AdminShell({
             <p className="text-xs text-[var(--a-muted)]">Pakistan Admin</p>
           </div>
         </div>
-        <nav aria-label="Admin" className="flex-1 space-y-1 p-2">
+        <nav
+          aria-label="Admin"
+          className="flex-1 space-y-0.5 overflow-y-auto p-2"
+        >
           {NAV.map((n) => {
-            const active = section?.href === n.href;
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors ${active ? "border-[#68000a] bg-[#410007] text-white" : "border-transparent text-[var(--a-muted)] hover:bg-[var(--a-elev)] hover:text-white"}`}
-              >
+            const active = section?.label === n.label;
+            const cls = `flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors`;
+            const inner = (
+              <>
                 <Icon
                   name={n.icon}
                   size={18}
@@ -82,7 +97,31 @@ export function AdminShell({
                     {pending}
                   </span>
                 )}
+                {!n.href && (
+                  <span className="rounded bg-[var(--a-elev)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                    Soon
+                  </span>
+                )}
+              </>
+            );
+            return n.href ? (
+              <Link
+                key={n.label}
+                href={n.href}
+                onClick={() => setOpen(false)}
+                className={`${cls} ${active ? "border-[#68000a] bg-[#410007] text-white" : "border-transparent text-[var(--a-muted)] hover:bg-[var(--a-elev)] hover:text-white"}`}
+              >
+                {inner}
               </Link>
+            ) : (
+              <span
+                key={n.label}
+                aria-disabled="true"
+                title="Coming in a later module"
+                className={`${cls} cursor-not-allowed border-transparent text-[var(--a-muted)]/60`}
+              >
+                {inner}
+              </span>
             );
           })}
         </nav>
@@ -95,6 +134,13 @@ export function AdminShell({
             <Icon name="storefront" size={18} />
             View store
           </Link>
+          <span
+            aria-disabled="true"
+            className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--a-muted)]/60"
+          >
+            <Icon name="account_circle" size={18} />
+            Admin Profile
+          </span>
           <form action={logout}>
             <button
               type="submit"
@@ -149,13 +195,32 @@ export function AdminShell({
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--a-primary)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--a-primary-hover)] md:ml-0"
           >
             <Icon name="add" size={18} />
-            <span className="hidden sm:inline">Add product</span>
+            <span className="hidden sm:inline">Quick Action</span>
+          </Link>
+          <Link
+            href="/admin/orders?status=pending_verification"
+            aria-label={
+              pending > 0
+                ? `${pending} orders waiting for a call`
+                : "Notifications"
+            }
+            className="relative hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--a-line)] bg-[var(--a-card)] sm:inline-flex"
+          >
+            <Icon name="notifications" size={20} />
+            {pending > 0 && (
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--a-primary)]" />
+            )}
           </Link>
           <span className="hidden items-center gap-2 rounded-lg border border-[var(--a-line)] bg-[var(--a-card)] py-1.5 pl-2 pr-3 sm:flex">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--a-elev)]">
               <Icon name="person" size={18} />
             </span>
-            <span className="text-xs font-semibold">Admin</span>
+            <span className="leading-tight">
+              <span className="block text-xs font-bold">Admin</span>
+              <span className="block text-[11px] text-[var(--a-muted)]">
+                Store owner
+              </span>
+            </span>
           </span>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 sm:p-6">
