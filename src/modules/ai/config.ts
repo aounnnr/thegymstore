@@ -5,7 +5,7 @@ import type { ProviderName } from "./providers";
 
 // Defaults only: model names are settings (ai_models) or env values, because vendors retire models.
 const DEFAULT_MODELS: Record<ProviderName, string> = {
-  groq: "llama-3.3-70b-versatile",
+  groq: "openai/gpt-oss-120b",
   openai: "gpt-4o-mini",
 };
 
