@@ -18,7 +18,8 @@ export class AiUnavailable extends Error {
 
 export interface AiConfig {
   order: ProviderName[];
-  models: Record<ProviderName, string>;
+  /** Models per provider, tried in order. Each model has its own limit, so the next one takes over. */
+  models: Record<ProviderName, string[]>;
   keys: Partial<Record<ProviderName, string>>;
 }
 
@@ -56,10 +57,13 @@ export async function generate(
   const call = deps.call ?? callProvider;
   let retry: number | undefined;
 
-  for (const provider of deps.config.order) {
+  const attempts = deps.config.order.flatMap((provider) =>
+    (deps.config.models[provider] ?? []).map((model) => ({ provider, model })),
+  );
+  const skipProvider = new Set<ProviderName>();
+  for (const { provider, model } of attempts) {
     const apiKey = deps.config.keys[provider];
-    const model = deps.config.models[provider];
-    if (!apiKey || !model) continue; // not configured: skip quietly
+    if (!apiKey || !model || skipProvider.has(provider)) continue; // not configured: skip quietly
     try {
       const result = await call({
         provider,
@@ -84,6 +88,9 @@ export async function generate(
       return { ...result, provider, model };
     } catch (e) {
       const code = e instanceof ProviderError ? e.code : "unknown_error";
+      // A bad key or empty billing affects every model of that provider, so skip its other models.
+      if (code === "auth_failed" || code === "billing")
+        skipProvider.add(provider);
       if (e instanceof ProviderError && e.retryAfterMinutes)
         retry = Math.max(retry ?? 0, e.retryAfterMinutes);
       await deps

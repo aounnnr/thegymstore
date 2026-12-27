@@ -79,7 +79,7 @@ describe("answerChat", () => {
       {
         config: {
           order: ["groq", "openai"],
-          models: { groq: "g", openai: "o" },
+          models: { groq: ["g"], openai: ["o"] },
           keys: { groq: "a", openai: "b" },
         },
         log: async () => {},
