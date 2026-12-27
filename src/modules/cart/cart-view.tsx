@@ -83,7 +83,7 @@ export function CartView() {
     <div className="grid gap-8 md:grid-cols-[1fr_20rem]">
       <ul className="space-y-3">
         {quote.lines.map((l) => (
-          <li key={l.variantId} className="flex gap-3 rounded border p-3">
+          <li key={l.variantId} className="flex gap-3 card">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded bg-neutral-100">
               {l.image && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -146,13 +146,10 @@ export function CartView() {
           </li>
         ))}
       </ul>
-      <aside className="h-fit space-y-4 rounded border p-4">
+      <aside className="h-fit space-y-4 card">
         <Summary quote={quote} />
         {canCheckout ? (
-          <Link
-            href="/checkout"
-            className="block rounded bg-black px-4 py-2 text-center text-white"
-          >
+          <Link href="/checkout" className="btn block">
             Checkout
           </Link>
         ) : (

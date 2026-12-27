@@ -37,7 +37,7 @@ export default async function MyOrdersPage() {
       ) : (
         <ul className="space-y-2">
           {orders.map((o) => (
-            <li key={o.order_number} className="rounded border p-3 text-sm">
+            <li key={o.order_number} className="card text-sm">
               <Link
                 href={`/account/orders/${o.order_number}`}
                 className="font-medium underline"

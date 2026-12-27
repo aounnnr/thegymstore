@@ -48,8 +48,8 @@ export default async function ProductsPage({
   }).catch(() => null);
 
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-semibold">
+    <main className="space-y-5">
+      <h1 className="text-3xl font-bold tracking-tight">
         {active ? active.name : "All products"}
       </h1>
       <form className="flex flex-wrap gap-2 text-sm">
@@ -71,7 +71,7 @@ export default async function ProductsPage({
           <option value="price_asc">Price: low to high</option>
           <option value="price_desc">Price: high to low</option>
         </select>
-        <button className="rounded border px-3 py-1">Apply</button>
+        <button className="btn-ghost">Apply</button>
         {(sp.q || sp.category || sort) && (
           <Link href="/products" className="px-2 py-1 underline">
             Clear

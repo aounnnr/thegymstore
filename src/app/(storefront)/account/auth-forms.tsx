@@ -41,10 +41,7 @@ export function LoginForm({ next }: { next: string }) {
           {state.error}
         </p>
       )}
-      <button
-        disabled={pending}
-        className="w-full rounded bg-black px-4 py-2 text-white disabled:opacity-60"
-      >
+      <button disabled={pending} className="w-full btn">
         {pending ? "Logging in…" : "Log in"}
       </button>
       <p className="text-sm">
@@ -110,10 +107,7 @@ export function SignupForm({ next }: { next: string }) {
           {state.notice}
         </p>
       )}
-      <button
-        disabled={pending}
-        className="w-full rounded bg-black px-4 py-2 text-white disabled:opacity-60"
-      >
+      <button disabled={pending} className="w-full btn">
         {pending ? "Creating account…" : "Create account"}
       </button>
       <p className="text-sm">
