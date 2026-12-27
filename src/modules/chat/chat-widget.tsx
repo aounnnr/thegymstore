@@ -53,9 +53,9 @@ export function ChatWidget() {
       {open && (
         <section
           aria-label="Chat with us"
-          className="flex h-[28rem] max-h-[75vh] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl"
+          className="flex h-[28rem] max-h-[75vh] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--soft)] shadow-xl"
         >
-          <header className="bg-black px-4 py-3 text-sm font-semibold text-white">
+          <header className="bg-[var(--brand)] px-4 py-3 text-sm font-semibold uppercase tracking-wider text-white">
             Chat with us
           </header>
           <div className="flex-1 space-y-3 overflow-y-auto p-3 text-sm">
@@ -63,7 +63,7 @@ export function ChatWidget() {
             {messages.map((m, i) => (
               <p
                 key={i}
-                className={`whitespace-pre-line rounded-xl p-2 ${m.role === "user" ? "ml-8 bg-black text-white" : "mr-8 bg-[var(--soft)]"}`}
+                className={`whitespace-pre-line rounded-xl p-2 ${m.role === "user" ? "ml-8 bg-[var(--brand)] text-white" : "mr-8 bg-[var(--soft)]"}`}
               >
                 {m.role === "assistant" ? renderText(m.content) : m.content}
               </p>
