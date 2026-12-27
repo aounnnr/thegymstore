@@ -407,6 +407,13 @@ body {
   --a-warning: #ee9800;
   --a-error: #ff5451;
   --a-info: #59b9c5;
+  /* lets the shared chat widget and buttons use the admin colours */
+  --soft: #1b1b1b;
+  --soft-high: #242426;
+  --line: #27272a;
+  --brand: #e31837;
+  --accent: #e31837;
+  --accent-hover: #bf0029;
   background: var(--a-bg);
   color: #fff;
   font-family: "Radio Canada Big", system-ui, sans-serif;
