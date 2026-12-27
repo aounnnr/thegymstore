@@ -7,6 +7,8 @@ export interface ProviderCall {
   apiKey: string;
   system: string;
   user: string;
+  /** Earlier turns of a conversation, oldest first (chat features only). */
+  history?: { role: "user" | "assistant"; content: string }[];
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
@@ -46,6 +48,7 @@ export async function callProvider(c: ProviderCall): Promise<ProviderResult> {
         temperature: 0.4,
         messages: [
           { role: "system", content: c.system },
+          ...(c.history ?? []),
           { role: "user", content: c.user },
         ],
       }),

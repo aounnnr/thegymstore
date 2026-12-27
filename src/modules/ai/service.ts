@@ -45,7 +45,11 @@ export interface GenerateDeps {
 /** Tries each provider in order. Any failure moves to the next; if all fail, AiUnavailable. */
 export async function generate(
   feature: string,
-  prompt: { system: string; user: string },
+  prompt: {
+    system: string;
+    user: string;
+    history?: { role: "user" | "assistant"; content: string }[];
+  },
   deps: GenerateDeps,
   productId?: string,
 ): Promise<ProviderResult & { provider: ProviderName; model: string }> {

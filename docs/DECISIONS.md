@@ -81,3 +81,10 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 - Supabase "Confirm email" must be OFF for now (no email service yet). Password reset is deferred until an email service exists.
 - No new SQL migration is needed; accounts use tables from 0001/0003/0004.
 - Not verified against real Supabase Auth or Google (this workspace cannot reach them); DB/RLS rules are covered by `tests/db/accounts.test.ts`.
+
+## Module 5 — Customer chatbot (built)
+- Floating chat on every storefront page. Answers only from public catalog facts (titles, prices, categories, shipping setting) and fixed store rules; cannot see orders or customer data and cannot place orders. Customers are told never to type phone/address.
+- Groq first, OpenAI second (same failover as other AI). If both fail the chat shows "Something went wrong. Please try again in X minutes".
+- Limits: 20 messages per 10 minutes per visitor address, 600 per hour for the whole store; fails closed if the counter is unreadable. Messages capped at 500 chars, last 8 turns kept.
+- Logged in `ai_generations` as feature `customer_chat` (no message text stored). Conversations are not saved. No SQL needed.
+- Not tested against real Groq/OpenAI from this workspace; answer quality must be checked by the owner.
