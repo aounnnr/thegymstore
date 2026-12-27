@@ -78,6 +78,17 @@ describe("storefront views show only public data", () => {
     );
     expect(r.rows.map((x) => x.slug)).toEqual(["gym-wear"]);
   });
+  it("exposes the category photo path to the storefront", async () => {
+    await db.query(
+      "update public.categories set image_path = 'categories/x/a.jpg' where slug = 'gym-wear'",
+    );
+    const r = await as(db, "anon", null, () =>
+      db.query<{ image_path: string }>(
+        "select image_path from public.storefront_categories where slug = 'gym-wear'",
+      ),
+    );
+    expect(r.rows[0].image_path).toBe("categories/x/a.jpg");
+  });
   it("shows variants and images of published products only", async () => {
     const v = await as(db, "anon", null, () =>
       db.query<{ product_id: string }>(

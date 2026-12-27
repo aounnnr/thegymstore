@@ -141,3 +141,57 @@ export const GROUPS: { label: string; statuses: string[]; color: string }[] = [
     color: "#ff5451",
   },
 ];
+
+export interface MarginOrder {
+  status: string;
+  created_at: string;
+  subtotal: number;
+  shipping_fee_charged: number;
+  actual_courier_cost: number | null;
+  return_cost: number | null;
+  other_cost: number | null;
+  items: { quantity: number; unit_supplier_cost: number | null }[];
+}
+
+/**
+ * Profit on finished orders in the period.
+ * Delivered: items sold + shipping charged - supplier cost - courier - other costs.
+ * Refused/returned: a loss of courier + return + other costs.
+ * Unknown (null) costs count as 0, and the order is counted in `incomplete` so the owner knows to fill them in.
+ */
+export function marginSummary(orders: MarginOrder[]) {
+  let revenue = 0;
+  let cost = 0;
+  let loss = 0;
+  let delivered = 0;
+  let incomplete = 0;
+  for (const o of orders) {
+    const extra =
+      (o.actual_courier_cost ?? 0) + (o.return_cost ?? 0) + (o.other_cost ?? 0);
+    if (o.status === "delivered") {
+      delivered += 1;
+      revenue += o.subtotal + o.shipping_fee_charged;
+      let supplier = 0;
+      let missing = o.actual_courier_cost === null;
+      for (const i of o.items) {
+        if (i.unit_supplier_cost === null) missing = true;
+        else supplier += i.quantity * i.unit_supplier_cost;
+      }
+      if (missing) incomplete += 1;
+      cost += supplier + extra;
+    } else if (o.status === "refused" || o.status === "returned") {
+      loss += extra;
+    }
+  }
+  const profit = revenue - cost;
+  const net = profit - loss;
+  return {
+    delivered,
+    revenue,
+    profit,
+    loss,
+    net,
+    marginPct: revenue > 0 ? (profit / revenue) * 100 : null,
+    incomplete,
+  };
+}

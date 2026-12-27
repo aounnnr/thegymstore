@@ -6,6 +6,7 @@ export interface StoreCategory {
   id: string;
   name: string;
   slug: string;
+  image_path: string | null;
 }
 export interface StoreProduct {
   id: string;
@@ -57,7 +58,7 @@ export async function getSettings(): Promise<StoreSettings> {
 export async function getCategories(): Promise<StoreCategory[]> {
   const { data } = await publicClient()
     .from("storefront_categories")
-    .select("id,name,slug")
+    .select("id,name,slug,image_path")
     .order("sort_order")
     .order("name");
   return (data ?? []) as StoreCategory[];

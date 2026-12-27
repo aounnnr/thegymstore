@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/store/icon";
+import { publicImageUrl } from "@/modules/catalog/public-urls";
 import {
   getCategories,
   getSettings,
@@ -30,8 +31,10 @@ const CATEGORY_IMAGES: [RegExp, string][] = [
   [/train|rope|band|mat|cardio|yoga/i, "/design/cat-training.webp"],
   [/sport|bag|duffel|wear/i, "/design/cat-sports.webp"],
 ];
-const imageFor = (name: string) =>
-  CATEGORY_IMAGES.find(([re]) => re.test(name))?.[1] ?? null;
+const imageFor = (c: { name: string; image_path: string | null }) =>
+  c.image_path
+    ? publicImageUrl(c.image_path)
+    : (CATEGORY_IMAGES.find(([re]) => re.test(c.name))?.[1] ?? null);
 
 const btnPrimary =
   "inline-flex items-center justify-center gap-2 rounded bg-primary px-7 py-3.5 font-label text-label-lg uppercase tracking-wider text-on-primary transition-transform duration-state-change ease-state-change hover:bg-athletic-red-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
@@ -93,8 +96,38 @@ export default async function Home() {
   ]);
   const featured = products?.slice(0, 4) ?? [];
   const arrivals = products?.slice(4, 7) ?? [];
+  const site = (process.env.SITE_URL ?? "http://localhost:3000").replace(
+    /\/$/,
+    "",
+  );
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: "TheGYMStore",
+      url: site,
+      areaServed: "PK",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "TheGYMStore",
+      url: site,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${site}/products?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <section className="relative overflow-hidden border-b border-outline-variant bg-surface">
         <div className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -153,7 +186,7 @@ export default async function Home() {
           />
           <div className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-5">
             {categories.slice(0, 5).map((c) => {
-              const img = imageFor(c.name);
+              const img = imageFor(c);
               return (
                 <Link
                   key={c.id}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  marginSummary,
   change,
   dayKey,
   parseRange,
@@ -55,5 +56,46 @@ describe("dashboard maths", () => {
     ]);
     expect(t[0]).toEqual({ title: "B", units: 3, revenue: 300 });
     expect(t[1].units).toBe(2);
+  });
+});
+
+describe("marginSummary", () => {
+  const base = {
+    created_at: "2026-12-27T00:00:00Z",
+    subtotal: 1000,
+    shipping_fee_charged: 200,
+    actual_courier_cost: 150,
+    return_cost: null,
+    other_cost: null,
+  };
+  it("adds up profit on delivered orders and losses on returns", () => {
+    const m = marginSummary([
+      {
+        ...base,
+        status: "delivered",
+        items: [{ quantity: 2, unit_supplier_cost: 300 }],
+      },
+      { ...base, status: "returned", return_cost: 100, items: [] },
+    ]);
+    expect(m.revenue).toBe(1200);
+    expect(m.profit).toBe(1200 - 600 - 150); // 450
+    expect(m.loss).toBe(250); // courier 150 + return 100
+    expect(m.net).toBe(200);
+    expect(m.marginPct).toBeCloseTo(37.5);
+    expect(m.incomplete).toBe(0);
+  });
+  it("flags delivered orders with unknown costs", () => {
+    const m = marginSummary([
+      {
+        ...base,
+        status: "delivered",
+        actual_courier_cost: null,
+        items: [{ quantity: 1, unit_supplier_cost: null }],
+      },
+    ]);
+    expect(m.incomplete).toBe(1);
+  });
+  it("has no margin percent without revenue", () => {
+    expect(marginSummary([]).marginPct).toBeNull();
   });
 });
