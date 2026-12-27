@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SalesChart, Sparkline } from "@/components/admin/charts";
 import { StatusPill } from "@/components/admin/status-pill";
 import { Icon } from "@/components/store/icon";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -6,40 +7,53 @@ import { formatPkr } from "@/modules/catalog/helpers";
 import {
   countByStatus,
   countCatalog,
+  dashboardData,
   listOrders,
-  STATUSES,
   STATUS_LABEL,
-  type OrderStatus,
 } from "@/modules/orders/admin-repository";
+import {
+  GROUPS,
+  RANGES,
+  RANGE_LABEL,
+  parseRange,
+  summarize,
+  topProducts,
+} from "@/modules/orders/dashboard";
 
-const BAR: Record<OrderStatus, string> = {
-  pending_verification: "#ee9800",
-  unverified: "#ee9800",
-  confirmed: "#59b9c5",
-  submitted_to_supplier: "#59b9c5",
-  dispatched: "#59b9c5",
-  delivered: "#21c45d",
-  cancelled: "#ff5451",
-  refused: "#ff5451",
-  returned: "#a1a1aa",
-};
+function Delta({ value }: { value: number | null }) {
+  if (value === null) return null;
+  const up = value >= 0;
+  return (
+    <span
+      className={`mono inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold ${up ? "bg-[#003915] text-[#6bff8f]" : "bg-[#68000a] text-[#ffdad7]"}`}
+    >
+      <Icon name={up ? "trending_up" : "trending_down"} size={14} />
+      {up ? "+" : ""}
+      {value.toFixed(1)}%
+    </span>
+  );
+}
 
 function Stat({
   title,
   sub,
   value,
+  big,
   icon,
-  tone = "#a1a1aa",
-  href,
+  iconTone,
   pill,
+  spark,
+  href,
 }: {
   title: string;
   sub: string;
   value: string | number;
+  big?: boolean;
   icon: string;
-  tone?: string;
-  href: string;
+  iconTone: string;
   pill?: React.ReactNode;
+  spark?: React.ReactNode;
+  href: string;
 }) {
   return (
     <Link
@@ -52,15 +66,22 @@ function Stat({
           <p className="text-xs text-[var(--a-muted)]">{sub}</p>
         </div>
         <span
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--a-elev)]"
-          style={{ color: tone }}
+          className="flex h-10 w-10 items-center justify-center rounded-lg"
+          style={{ background: `${iconTone}22`, color: iconTone }}
         >
           <Icon name={icon} size={20} />
         </span>
       </div>
       <div className="flex items-end justify-between gap-2">
-        <p className="font-[Mulish] text-3xl font-bold tabular-nums">{value}</p>
-        {pill}
+        <div className="space-y-2">
+          <p
+            className={`font-[Mulish] font-bold tabular-nums ${big ? "text-2xl" : "text-3xl"}`}
+          >
+            {value}
+          </p>
+          {pill}
+        </div>
+        {spark}
       </div>
     </Link>
   );
@@ -73,9 +94,22 @@ const when = (s: string) =>
     year: "numeric",
     timeZone: "Asia/Karachi",
   });
+const whenTime = (s: string) =>
+  new Date(s).toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Karachi",
+  });
 
-export default async function AdminHome() {
+export default async function AdminHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string }>;
+}) {
   await requireAdmin();
+  const range = parseRange((await searchParams).range);
   let counts: Record<string, number> | null = null;
   let detail = "";
   try {
@@ -94,108 +128,167 @@ export default async function AdminHome() {
         )}
       </p>
     );
-  const [catalog, recent] = await Promise.all([
+  const [catalog, data, recent] = await Promise.all([
     countCatalog().catch(() => null),
-    listOrders({})
-      .then((o) => o.slice(0, 8))
-      .catch(() => []),
+    dashboardData(range).catch(() => null),
+    listOrders({}).catch(() => []),
   ]);
-  const n = (s: OrderStatus) => counts[s] ?? 0;
-  const total = STATUSES.reduce((a, s) => a + n(s), 0);
-  const inProgress =
-    n("confirmed") + n("submitted_to_supplier") + n("dispatched");
-  const lost = n("cancelled") + n("refused") + n("returned");
-  const pending = n("pending_verification");
+  const s = data ? summarize(data.orders, range, new Date()) : null;
+  const top = data ? topProducts(data.lines) : [];
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const n = (k: string) => counts[k] ?? 0;
+  const delivered = recent.filter((o) => o.status === "delivered").slice(0, 4);
+  const days = s?.days.length ?? 0;
   return (
     <div className="space-y-6">
-      {pending > 0 && (
-        <Link
-          href="/admin/orders?status=pending_verification"
-          className="flex items-center gap-3 rounded-lg border border-[var(--a-warning)] bg-[#472a00] p-3 text-sm font-semibold text-[#ffddb8]"
-        >
-          <Icon name="call" size={18} />
-          {pending} order{pending === 1 ? "" : "s"} waiting for a confirmation
-          call
-        </Link>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[var(--a-muted)]">
+          Figures are calculated from your real orders.
+        </p>
+        <div className="flex items-center gap-3">
+          <div className="flex rounded-lg border border-[var(--a-line)] bg-[var(--a-card)] p-1 text-xs font-bold">
+            {RANGES.map((r) => (
+              <Link
+                key={r}
+                href={`/admin?range=${r}`}
+                className={`rounded-md px-3 py-1.5 ${r === range ? "bg-[var(--a-elev)] text-white" : "text-[var(--a-muted)] hover:text-white"}`}
+              >
+                {RANGE_LABEL[r]}
+              </Link>
+            ))}
+          </div>
+          <a
+            href="/admin/export"
+            className="inline-flex items-center gap-2 rounded-lg border border-[var(--a-line2)] bg-[var(--a-card)] px-4 py-2 text-sm font-bold hover:border-white"
+          >
+            <Icon name="download" size={18} />
+            Export Report
+          </a>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Stat
+          title="Total Revenue (PKR)"
+          sub={`Delivered orders, vs. previous ${days} days`}
+          value={s ? formatPkr(s.revenue) : "-"}
+          big
+          icon="payments"
+          iconTone="#e31837"
+          href="/admin/orders?status=delivered"
+          pill={<Delta value={s?.revenueChange ?? null} />}
+          spark={s && <Sparkline values={s.deliveredSeries} color="#21c45d" />}
+        />
+        <Stat
           title="Total Orders"
-          sub="All time"
-          value={total}
+          sub="100% Cash on Delivery"
+          value={s ? s.orders : "-"}
           icon="shopping_bag"
+          iconTone="#a1a1aa"
+          href="/admin/orders"
+          pill={<Delta value={s?.ordersChange ?? null} />}
+          spark={s && <Sparkline values={s.count} color="#21c45d" />}
+        />
+        <Stat
+          title="Total Products"
+          sub={catalog ? `Across ${catalog.categories} categories` : "Catalog"}
+          value={catalog ? catalog.products : "-"}
+          icon="inventory_2"
+          iconTone="#a1a1aa"
+          href="/admin/products"
+        />
+        <Stat
+          title="Total Customers"
+          sub="Unique phone numbers that ordered"
+          value={data ? data.customers : "-"}
+          icon="group"
+          iconTone="#a1a1aa"
           href="/admin/orders"
         />
         <Stat
-          title="Pending Call"
-          sub="Waiting for owner confirmation"
-          value={pending}
-          icon="call"
-          tone="#ee9800"
-          href="/admin/orders?status=pending_verification"
+          title="Pending Orders"
+          sub="Confirmed, waiting for HHC submission"
+          value={n("confirmed")}
+          icon="assignment"
+          iconTone="#ee9800"
+          href="/admin/orders?status=confirmed"
           pill={
-            pending > 0 ? (
-              <span className="rounded-md bg-[#472a00] px-2 py-1 text-xs font-bold text-[#ffddb8]">
-                Call now
+            n("pending_verification") > 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#472a00] px-2 py-1 text-xs font-bold text-[#ffddb8]">
+                <Icon name="call" size={14} />
+                {n("pending_verification")} awaiting call
               </span>
             ) : null
           }
         />
         <Stat
-          title="In Progress"
-          sub="Confirmed, sent to HHC or dispatched"
-          value={inProgress}
-          icon="local_shipping"
-          tone="#59b9c5"
-          href="/admin/orders?status=confirmed"
-        />
-        <Stat
-          title="Delivered"
-          sub="Completed orders"
-          value={n("delivered")}
-          icon="task_alt"
-          tone="#21c45d"
-          href="/admin/orders?status=delivered"
-        />
-        <Stat
-          title="Cancelled, Refused, Returned"
+          title="Cancelled & Returned"
           sub="Orders that did not complete"
-          value={lost}
-          icon="assignment_return"
-          tone="#ff5451"
+          value={n("cancelled") + n("refused") + n("returned")}
+          icon="warning"
+          iconTone="#ff5451"
           href="/admin/orders?status=cancelled"
-        />
-        <Stat
-          title="Products"
-          sub={catalog ? `Across ${catalog.categories} categories` : "Catalog"}
-          value={catalog ? catalog.products : "-"}
-          icon="inventory_2"
-          href="/admin/products"
+          pill={
+            n("refused") > 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#68000a] px-2 py-1 text-xs font-bold text-[#ffdad7]">
+                {n("refused")} refused
+              </span>
+            ) : null
+          }
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
         <section className="card xl:col-span-2">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold">Sales Performance</h2>
+              <p className="text-xs text-[var(--a-muted)]">
+                Order value (PKR) and order volume over the selected period
+              </p>
+            </div>
+            <div className="flex gap-2 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--a-line2)] bg-[var(--a-elev)] px-3 py-1">
+                <span className="h-2 w-2 rounded-full bg-[#e31837]" />
+                Order value (PKR)
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--a-line2)] bg-[var(--a-elev)] px-3 py-1">
+                <span className="h-2 w-2 rounded-full bg-[#59b9c5]" />
+                Orders
+              </span>
+            </div>
+          </div>
+          {s ? (
+            <SalesChart days={s.days} value={s.value} count={s.count} />
+          ) : (
+            <p className="text-[var(--a-error)]">Could not load sales data.</p>
+          )}
+        </section>
+        <section className="card">
           <h2 className="text-xl font-bold">Order Status Breakdown</h2>
           <p className="mb-5 text-xs text-[var(--a-muted)]">
             {total} total orders across fulfilment stages
           </p>
           <ul className="space-y-3">
-            {STATUSES.map((s) => {
-              const pct = total ? (n(s) / total) * 100 : 0;
+            {GROUPS.map((g) => {
+              const c = g.statuses.reduce((a, k) => a + n(k), 0);
+              const pct = total ? (c / total) * 100 : 0;
               return (
-                <li key={s}>
-                  <Link href={`/admin/orders?status=${s}`} className="block">
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span>{STATUS_LABEL[s]}</span>
-                      <span className="mono text-[var(--a-muted)]">
-                        {n(s)} ({pct.toFixed(1)}%)
+                <li key={g.label}>
+                  <Link
+                    href={`/admin/orders?status=${g.statuses[0]}`}
+                    className="block"
+                  >
+                    <div className="mb-1 flex justify-between gap-2 text-sm">
+                      <span>{g.label}</span>
+                      <span className="mono shrink-0 text-xs text-[var(--a-muted)]">
+                        {c} ({pct.toFixed(1)}%)
                       </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[var(--a-elev)]">
                       <div
                         className="h-full rounded-full"
-                        style={{ width: `${pct}%`, background: BAR[s] }}
+                        style={{ width: `${pct}%`, background: g.color }}
                       />
                     </div>
                   </Link>
@@ -204,41 +297,91 @@ export default async function AdminHome() {
             })}
           </ul>
         </section>
-        <section className="card">
-          <h2 className="text-xl font-bold">Quick Links</h2>
-          <p className="mb-4 text-xs text-[var(--a-muted)]">
-            Common daily tasks
-          </p>
-          <ul className="space-y-2 text-sm font-semibold">
-            {[
-              [
-                "/admin/orders?status=pending_verification",
-                "call",
-                "Orders waiting for a call",
-              ],
-              ["/admin/orders?flagged=1", "flag", "Flagged orders"],
-              ["/admin/products/new", "add_circle", "Add a product"],
-              ["/admin/categories", "category", "Manage categories"],
-              ["/", "storefront", "Open the store"],
-            ].map(([href, icon, label]) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="flex items-center gap-3 rounded-lg border border-[var(--a-line)] bg-[var(--a-bg)] px-3 py-2.5 hover:border-[var(--a-primary)]"
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-5">
+        <section className="card xl:col-span-3">
+          <div className="mb-4 flex items-start justify-between">
+            <div>
+              <h2 className="text-xl font-bold">Top-Selling Products</h2>
+              <p className="text-xs text-[var(--a-muted)]">
+                Highest revenue in the selected period
+              </p>
+            </div>
+            <Link
+              href="/admin/products"
+              className="text-sm font-bold hover:text-[var(--a-primary)]"
+            >
+              View All
+            </Link>
+          </div>
+          {top.length === 0 ? (
+            <p className="py-6 text-sm text-[var(--a-muted)]">
+              No sales in this period yet.
+            </p>
+          ) : (
+            <ul>
+              {top.map((p, i) => (
+                <li
+                  key={p.title}
+                  className="flex items-center gap-4 border-t border-[var(--a-line)] py-3 first:border-t-0"
                 >
-                  <Icon
-                    name={icon}
-                    size={18}
-                    className="text-[var(--a-primary)]"
-                  />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-xs text-[var(--a-muted)]">
-            Sales, margin and AI analytics charts come in a later module.
-          </p>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--a-elev)] font-[Mulish] text-lg font-bold text-[var(--a-muted)]">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold">{p.title}</p>
+                    <p className="mono text-xs text-[var(--a-muted)]">
+                      {p.units} unit{p.units === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                  <p className="mono font-semibold">{formatPkr(p.revenue)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="card xl:col-span-2">
+          <div className="mb-4 flex items-start justify-between">
+            <div>
+              <h2 className="text-xl font-bold">Recent Transactions</h2>
+              <p className="text-xs text-[var(--a-muted)]">
+                Cash on delivery collected
+              </p>
+            </div>
+            <Link
+              href="/admin/orders?status=delivered"
+              className="text-sm font-bold hover:text-[var(--a-primary)]"
+            >
+              Ledger
+            </Link>
+          </div>
+          {delivered.length === 0 ? (
+            <p className="py-6 text-sm text-[var(--a-muted)]">
+              No delivered orders yet.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {delivered.map((o) => (
+                <li key={o.id} className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#003915] text-[#6bff8f]">
+                    <Icon name="local_shipping" size={18} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">
+                      COD · {o.order_number}
+                    </p>
+                    <p className="text-xs text-[var(--a-muted)]">
+                      {whenTime(o.created_at)}
+                    </p>
+                  </div>
+                  <p className="mono font-semibold text-[#6bff8f]">
+                    +{formatPkr(o.total)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 
@@ -265,6 +408,7 @@ export default async function AdminHome() {
                 <th className="p-4">Customer</th>
                 <th className="p-4">Date</th>
                 <th className="p-4">Total (PKR)</th>
+                <th className="p-4">Payment</th>
                 <th className="p-4">Status</th>
                 <th className="p-4 text-right">Action</th>
               </tr>
@@ -272,12 +416,12 @@ export default async function AdminHome() {
             <tbody>
               {recent.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="p-6 text-[var(--a-muted)]">
+                  <td colSpan={7} className="p-6 text-[var(--a-muted)]">
                     No orders yet.
                   </td>
                 </tr>
               )}
-              {recent.map((o) => (
+              {recent.slice(0, 8).map((o) => (
                 <tr key={o.id} className="border-t border-[var(--a-line)]">
                   <td className="mono p-4">{o.order_number}</td>
                   <td className="p-4 font-semibold">{o.customer_name}</td>
@@ -285,6 +429,7 @@ export default async function AdminHome() {
                     {when(o.created_at)}
                   </td>
                   <td className="mono p-4">{formatPkr(o.total)}</td>
+                  <td className="p-4 text-xs text-[var(--a-muted)]">COD</td>
                   <td className="p-4">
                     <StatusPill
                       status={o.status}

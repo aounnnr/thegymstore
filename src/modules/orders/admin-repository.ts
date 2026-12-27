@@ -1,5 +1,12 @@
 import "server-only";
 import { serviceClient } from "@/lib/supabase/service";
+import {
+  COUNTED,
+  periods,
+  type LineLite,
+  type OrderLite,
+  type Range,
+} from "./dashboard";
 
 export const STATUSES = [
   "pending_verification",
@@ -118,6 +125,67 @@ export async function countCatalog(): Promise<{
   if (p.error) fail("Could not load products.", p.error);
   if (c.error) fail("Could not load categories.", c.error);
   return { products: p.count ?? 0, categories: c.count ?? 0 };
+}
+
+/** Everything the dashboard needs for one period, read with a few light queries. */
+export async function dashboardData(range: Range, now = new Date()) {
+  const { days, previous } = periods(range, now);
+  // One day of slack on each side so Pakistan-time day edges never drop an order.
+  const since = new Date(
+    new Date(`${previous[0]}T00:00:00Z`).getTime() - 86400000 - 5 * 3600000,
+  ).toISOString();
+  const periodStart = new Date(
+    new Date(`${days[0]}T00:00:00Z`).getTime() - 5 * 3600000,
+  ).toISOString();
+  const [orders, items, customers] = await Promise.all([
+    db()
+      .from("orders")
+      .select("created_at,total,status")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(20000),
+    db()
+      .from("order_items")
+      .select(
+        "title_snapshot,quantity,unit_price,orders!inner(status,created_at)",
+      )
+      .gte("orders.created_at", periodStart)
+      .limit(20000),
+    db().from("customers").select("id", { count: "exact", head: true }),
+  ]);
+  if (orders.error) fail("Could not load orders.", orders.error);
+  if (items.error) fail("Could not load order items.", items.error);
+  const lines: LineLite[] = (
+    (items.data ?? []) as unknown as {
+      title_snapshot: string;
+      quantity: number;
+      unit_price: number;
+      orders: { status: string } | { status: string }[];
+    }[]
+  )
+    .filter((r) =>
+      COUNTED((Array.isArray(r.orders) ? r.orders[0] : r.orders)?.status ?? ""),
+    )
+    .map((r) => ({
+      title: r.title_snapshot,
+      quantity: r.quantity,
+      unit_price: Number(r.unit_price),
+    }));
+  return {
+    orders: (
+      (orders.data ?? []) as {
+        created_at: string;
+        total: number | string;
+        status: string;
+      }[]
+    ).map((o): OrderLite => ({
+      created_at: o.created_at,
+      total: Number(o.total),
+      status: o.status,
+    })),
+    lines,
+    customers: customers.count ?? 0,
+  };
 }
 
 export async function listOrders(f: {
