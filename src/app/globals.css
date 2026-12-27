@@ -428,9 +428,9 @@ body {
 .admin .mono {
   font-family: "Source Code Pro", monospace;
 }
-.admin *,
-.admin ::before,
-.admin ::after {
+:where(.admin) *,
+:where(.admin) ::before,
+:where(.admin) ::after {
   border-color: var(--a-line);
 }
 .admin input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
