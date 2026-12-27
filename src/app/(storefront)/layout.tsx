@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCategories, getSettings } from "@/modules/storefront/queries";
 import { Wordmark } from "@/components/wordmark";
+import { ChatWidget } from "@/modules/chat/chat-widget";
 import { CartLink } from "@/modules/cart/cart-link";
 import { UtmCapture } from "@/modules/cart/utm-capture";
 
@@ -19,6 +20,7 @@ export default async function StorefrontLayout({
   return (
     <>
       <UtmCapture />
+      <ChatWidget />
       <header className="sticky top-0 z-10 border-b-2 border-[var(--brand)] bg-black text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/" aria-label={name} className="text-xl">
