@@ -42,7 +42,7 @@ describe("helpers", () => {
     );
     expect(checkImage({ type: "image/png", size: 0 })).toMatch(/Choose/);
   });
-  it("formats PKR", () => expect(formatPkr("1500.00")).toBe("Rs 1,500"));
+  it("formats PKR", () => expect(formatPkr("1500.00")).toBe("PKR 1,500"));
 });
 
 describe("productSchema", () => {

@@ -198,3 +198,196 @@ body {
 .store a.underline {
   text-underline-offset: 3px;
 }
+
+/* ===== The Gym Store design system (from the owner's Stitch mockup) ===== */
+@theme {
+  --color-deep-black: #080808;
+  --color-charcoal: #171717;
+  --color-athletic-red: #e31837;
+  --color-athletic-red-hover: #bf0029;
+  --color-athletic-red-tint: #410007;
+  --color-cool-gray: #b8b8b8;
+  --color-primary: #e31837;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #680011;
+  --color-on-primary-container: #ffdad8;
+  --color-surface: #080808;
+  --color-on-surface: #ffffff;
+  --color-surface-container: #171717;
+  --color-surface-container-high: #1c1b1b;
+  --color-surface-container-highest: #262525;
+  --color-on-surface-variant: #b8b8b8;
+  --color-outline: #474746;
+  --color-outline-variant: #313030;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #de3730;
+
+  --font-display: "Sofia Sans Semi Condensed", sans-serif;
+  --font-headline: "Sofia Sans Semi Condensed", sans-serif;
+  --font-title: "Afacad Flux", sans-serif;
+  --font-body: "Afacad Flux", sans-serif;
+  --font-label: "Afacad Flux", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  --text-display-xl: 72px;
+  --text-display-xl--line-height: 76px;
+  --text-display-xl--letter-spacing: -1.5px;
+  --text-display-xl--font-weight: 800;
+  --text-display-xl-mobile: 32px;
+  --text-display-xl-mobile--line-height: 36px;
+  --text-display-xl-mobile--letter-spacing: -0.5px;
+  --text-display-xl-mobile--font-weight: 800;
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 60px;
+  --text-display-lg--letter-spacing: -1px;
+  --text-display-lg--font-weight: 800;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 800;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 42px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-md: 28px;
+  --text-headline-md--line-height: 34px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 700;
+  --text-headline-sm: 22px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 700;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: 0.1px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--letter-spacing: 0.4px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.5px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.6px;
+  --text-label-sm--font-weight: 600;
+  --text-mono-md: 14px;
+  --text-mono-md--line-height: 20px;
+  --text-mono-md--font-weight: 600;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 500;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 80px;
+  --spacing-section-sm: 48px;
+
+  --ease-state-change: cubic-bezier(0.2, 0, 0, 1);
+  --ease-card-lift: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility duration-state-change {
+  transition-duration: 150ms;
+}
+@utility duration-card-lift {
+  transition-duration: 250ms;
+}
+
+/* the mockup's radius scale applies to the storefront only */
+.store .rounded {
+  border-radius: 8px;
+}
+.store .rounded-md {
+  border-radius: 12px;
+}
+.store .rounded-lg {
+  border-radius: 16px;
+}
+.store .rounded-xl {
+  border-radius: 24px;
+}
+
+.store {
+  font-family: "Afacad Flux", sans-serif;
+  font-size: 16px;
+}
+.store .material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+.store [hidden] {
+  display: none !important;
+}
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes heroAmbientFloat {
+  0%,
+  100% {
+    transform: scale(1.02) translateY(0);
+  }
+  50% {
+    transform: scale(1.04) translateY(-6px);
+  }
+}
+.animate-hero-1 {
+  animation: heroFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+.animate-hero-2 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+.animate-hero-3 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+.animate-hero-4 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+.animate-hero-bg {
+  animation: heroAmbientFloat 12s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

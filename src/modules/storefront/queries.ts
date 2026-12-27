@@ -19,6 +19,10 @@ export interface StoreProduct {
   published_at: string;
   price_from: number | null;
   image: { url: string; alt: string | null } | null;
+  /** Set only when the product has exactly one purchasable variant, so a card can add it directly. */
+  quick_variant_id: string | null;
+  /** Struck-through price of the cheapest available variant, when it is higher than the selling price. */
+  compare_at_price: number | null;
 }
 export interface StoreVariant {
   id: string;
@@ -60,9 +64,37 @@ export async function getCategories(): Promise<StoreCategory[]> {
 }
 
 async function attachImages(
-  rows: Omit<StoreProduct, "image">[],
+  rows: Omit<StoreProduct, "image" | "quick_variant_id" | "compare_at_price">[],
 ): Promise<StoreProduct[]> {
   if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const { data: vdata } = await publicClient()
+    .from("storefront_variants")
+    .select(
+      "id,product_id,selling_price,compare_at_price,is_available,sort_order",
+    )
+    .in("product_id", ids)
+    .order("sort_order");
+  const variants = new Map<
+    string,
+    { id: string; price: number; compare: number | null }[]
+  >();
+  for (const v of (vdata ?? []) as {
+    id: string;
+    product_id: string;
+    selling_price: number;
+    compare_at_price: number | null;
+    is_available: boolean;
+  }[]) {
+    if (!v.is_available) continue;
+    const list = variants.get(v.product_id) ?? [];
+    list.push({
+      id: v.id,
+      price: Number(v.selling_price),
+      compare: v.compare_at_price === null ? null : Number(v.compare_at_price),
+    });
+    variants.set(v.product_id, list);
+  }
   const { data } = await publicClient()
     .from("storefront_images")
     .select("product_id,storage_path,alt_text,sort_order")
@@ -83,11 +115,25 @@ async function attachImages(
         alt: i.alt_text,
       });
   }
-  return rows.map((r) => ({
-    ...r,
-    price_from: r.price_from === null ? null : Number(r.price_from),
-    image: first.get(r.id) ?? null,
-  }));
+  return rows.map((r) => {
+    const vs = variants.get(r.id) ?? [];
+    const cheapest = vs.reduce<(typeof vs)[number] | null>(
+      (a, v) => (a === null || v.price < a.price ? v : a),
+      null,
+    );
+    return {
+      ...r,
+      price_from: r.price_from === null ? null : Number(r.price_from),
+      image: first.get(r.id) ?? null,
+      quick_variant_id: vs.length === 1 ? vs[0].id : null,
+      compare_at_price:
+        cheapest &&
+        cheapest.compare !== null &&
+        cheapest.compare > cheapest.price
+          ? cheapest.compare
+          : null,
+    };
+  });
 }
 
 export async function listProducts(
@@ -110,7 +156,12 @@ export async function listProducts(
     console.error("[database] products", error.code, error.message);
     throw new Error("Could not load products");
   }
-  return attachImages((data ?? []) as Omit<StoreProduct, "image">[]);
+  return attachImages(
+    (data ?? []) as Omit<
+      StoreProduct,
+      "image" | "quick_variant_id" | "compare_at_price"
+    >[],
+  );
 }
 
 export async function getProductBySlug(slug: string) {

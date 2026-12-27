@@ -13,8 +13,12 @@
     "admin:hash": "tsx scripts/hash-admin-password.ts"
   },
   "dependencies": {
+    "@fontsource/afacad-flux": "^6.0.0",
+    "@fontsource/sofia-sans-semi-condensed": "^6.0.0",
+    "@fontsource/source-code-pro": "^6.0.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
+    "material-symbols": "^0.51.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
