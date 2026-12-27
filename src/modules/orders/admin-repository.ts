@@ -4,6 +4,7 @@ import {
   COUNTED,
   periods,
   type LineLite,
+  type MarginOrder,
   type OrderLite,
   type Range,
 } from "./dashboard";
@@ -186,6 +187,44 @@ export async function dashboardData(range: Range, now = new Date()) {
     lines,
     customers: customers.count ?? 0,
   };
+}
+
+export async function marginData(
+  range: Range,
+  now = new Date(),
+): Promise<MarginOrder[]> {
+  const { days } = periods(range, now);
+  const since = new Date(
+    new Date(`${days[0]}T00:00:00Z`).getTime() - 5 * 3600000,
+  ).toISOString();
+  const { data, error } = await db()
+    .from("orders")
+    .select(
+      "status,created_at,subtotal,shipping_fee_charged,actual_courier_cost,return_cost,other_cost,order_items(quantity,unit_supplier_cost)",
+    )
+    .gte("created_at", since)
+    .in("status", ["delivered", "refused", "returned"])
+    .limit(20000);
+  if (error) fail("Could not load margin data.", error);
+  const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  return ((data ?? []) as unknown as Record<string, unknown>[]).map((r) => ({
+    status: String(r.status),
+    created_at: String(r.created_at),
+    subtotal: Number(r.subtotal),
+    shipping_fee_charged: Number(r.shipping_fee_charged),
+    actual_courier_cost: n(r.actual_courier_cost),
+    return_cost: n(r.return_cost),
+    other_cost: n(r.other_cost),
+    items: (
+      (r.order_items ?? []) as {
+        quantity: number;
+        unit_supplier_cost: unknown;
+      }[]
+    ).map((i) => ({
+      quantity: i.quantity,
+      unit_supplier_cost: n(i.unit_supplier_cost),
+    })),
+  }));
 }
 
 export async function listOrders(f: {

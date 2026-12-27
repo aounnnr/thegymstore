@@ -1,19 +1,23 @@
 import Link from "next/link";
 import { SalesChart, Sparkline } from "@/components/admin/charts";
+import { InsightsPanel } from "@/components/admin/insights-panel";
 import { StatusPill } from "@/components/admin/status-pill";
 import { Icon } from "@/components/store/icon";
 import { requireAdmin } from "@/lib/admin/auth";
+import { insightsAction } from "./ai-actions";
 import { formatPkr } from "@/modules/catalog/helpers";
 import {
   countByStatus,
   countCatalog,
   dashboardData,
   listOrders,
+  marginData,
   STATUS_LABEL,
 } from "@/modules/orders/admin-repository";
 import {
   GROUPS,
   RANGES,
+  marginSummary,
   RANGE_LABEL,
   parseRange,
   summarize,
@@ -128,11 +132,13 @@ export default async function AdminHome({
         )}
       </p>
     );
-  const [catalog, data, recent] = await Promise.all([
+  const [catalog, data, recent, marginRows] = await Promise.all([
     countCatalog().catch(() => null),
     dashboardData(range).catch(() => null),
     listOrders({}).catch(() => []),
+    marginData(range).catch(() => null),
   ]);
+  const margin = marginRows ? marginSummary(marginRows) : null;
   const s = data ? summarize(data.orders, range, new Date()) : null;
   const top = data ? topProducts(data.lines) : [];
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -298,6 +304,51 @@ export default async function AdminHome({
           </ul>
         </section>
       </div>
+
+      <section className="card">
+        <h2 className="text-xl font-bold">Profit &amp; Margin</h2>
+        <p className="mb-4 text-xs text-[var(--a-muted)]">
+          Delivered orders in the selected period: items sold and shipping
+          charged, minus supplier cost, courier and other costs you entered on
+          each order.
+        </p>
+        {margin ? (
+          <>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              {[
+                ["Profit on delivered", formatPkr(margin.profit)],
+                ["Losses (refused/returned)", formatPkr(margin.loss)],
+                ["Net profit", formatPkr(margin.net)],
+                [
+                  "Margin",
+                  margin.marginPct === null
+                    ? "-"
+                    : `${margin.marginPct.toFixed(1)}%`,
+                ],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="rounded-lg border border-[var(--a-line)] bg-[var(--a-bg)] p-4"
+                >
+                  <p className="text-xs text-[var(--a-muted)]">{label}</p>
+                  <p className="mono mt-1 text-lg font-semibold">{value}</p>
+                </div>
+              ))}
+            </div>
+            {margin.incomplete > 0 && (
+              <p className="mt-3 text-xs text-[#ffddb8]">
+                {margin.incomplete} delivered order
+                {margin.incomplete === 1 ? " has" : "s have"} missing supplier
+                or courier costs, so profit may look higher than it is. Open the
+                order and fill them in.
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="text-[var(--a-error)]">Could not load margin data.</p>
+        )}
+      </section>
+      <InsightsPanel range={range} action={insightsAction} />
 
       <div className="grid gap-4 xl:grid-cols-5">
         <section className="card xl:col-span-3">

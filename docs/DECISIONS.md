@@ -75,6 +75,7 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 | O-7 | Rotate all development keys (they were shared in chat) before go-live.                                                    | Go-live              |
 
 ## Module 4 — Customer accounts (built)
+
 - Email/password signup and login via Supabase Auth; optional Google login (button shown only when `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED=true`).
 - Guest checkout still works. Logged-in customers get checkout prefilled from their profile/default address, and the order gets `user_id`.
 - Guest orders are NEVER auto-linked to accounts by phone (phone is unverified, so anyone could claim another person's orders).
@@ -83,8 +84,24 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 - Not verified against real Supabase Auth or Google (this workspace cannot reach them); DB/RLS rules are covered by `tests/db/accounts.test.ts`.
 
 ## Module 5 — Customer chatbot (built)
+
 - Floating chat on every storefront page. Answers only from public catalog facts (titles, prices, categories, shipping setting) and fixed store rules; cannot see orders or customer data and cannot place orders. Customers are told never to type phone/address.
 - Groq first, OpenAI second (same failover as other AI). If both fail the chat shows "Something went wrong. Please try again in X minutes".
 - Limits: 20 messages per 10 minutes per visitor address, 600 per hour for the whole store; fails closed if the counter is unreadable. Messages capped at 500 chars, last 8 turns kept.
 - Logged in `ai_generations` as feature `customer_chat` (no message text stored). Conversations are not saved. No SQL needed.
 - Not tested against real Groq/OpenAI from this workspace; answer quality must be checked by the owner.
+
+## Module 6 — Admin AI helper (built)
+
+- Round chat button on every admin page. Admin only (login required, same session check as the panel).
+- It is told live totals only: product and category counts, orders per status, shipping setting, public product titles and prices. It never receives customer names, phones, addresses, order details or supplier costs.
+- It explains the panel and order workflow and suggests product titles and meta descriptions. It cannot change anything; suggestions are applied by the owner.
+- Same AI failover as everything else (Groq models in order, then OpenAI). Limit: 60 AI requests per hour in total for the admin (shared with the product title suggestion button), fails closed. Logged as feature `admin_chat` without message text. No SQL needed.
+- Not tested against real Groq/OpenAI from this workspace.
+
+## Module 7 — Finishing touches
+
+- **Category photos**: optional photo per category, uploaded in Admin → Categories (JPG/PNG/WebP, max 4 MB) and shown on the home page tiles. Needs migration `0005_category_images.sql`. Without a photo the tile falls back to a stock design photo or an icon.
+- **SEO (on-site only)**: metadataBase from `SITE_URL`, default Open Graph/Twitter card, Organization + WebSite JSON-LD on home, BreadcrumbList on products, `robots.txt` blocks admin/account/checkout/cart/api.
+- **Profit & Margin** (dashboard): delivered orders = items + shipping charged − supplier cost − courier/other costs; refused/returned = loss of courier + return + other costs. Orders with missing costs are counted and warned about, never guessed.
+- **AI Insights** (dashboard): admin-only, rate-limited with the shared `ai:admin` bucket, sends totals only (no customer data); text is never saved or auto-applied.

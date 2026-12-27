@@ -6,7 +6,20 @@ export default function robots(): MetadataRoute.Robots {
     "",
   );
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] }],
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: [
+          "/admin",
+          "/api/",
+          "/account",
+          "/auth/",
+          "/checkout",
+          "/cart",
+        ],
+      },
+    ],
     sitemap: `${base}/sitemap.xml`,
   };
 }

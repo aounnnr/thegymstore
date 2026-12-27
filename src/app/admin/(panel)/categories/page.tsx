@@ -1,7 +1,13 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { ActionForm } from "@/components/action-form";
 import { listCategories } from "@/modules/catalog/repository";
-import { deleteCategoryAction, saveCategoryAction } from "./actions";
+import { publicImageUrl } from "@/modules/catalog/public-urls";
+import {
+  deleteCategoryAction,
+  removeCategoryImageAction,
+  saveCategoryAction,
+  uploadCategoryImageAction,
+} from "./actions";
 
 export const metadata = { title: "Categories" };
 const input = "rounded border border-neutral-300 px-2 py-1 text-sm";
@@ -86,6 +92,46 @@ export default async function CategoriesPage() {
                 Visible
               </label>
             </ActionForm>
+            <div className="flex items-end gap-3">
+              {c.image_path ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={publicImageUrl(c.image_path)}
+                  alt={c.name}
+                  className="h-14 w-14 rounded-lg object-cover"
+                />
+              ) : (
+                <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-neutral-100 text-[10px] text-neutral-500">
+                  No photo
+                </span>
+              )}
+              <ActionForm
+                action={uploadCategoryImageAction}
+                submitLabel={c.image_path ? "Replace photo" : "Upload photo"}
+                className="flex items-end gap-2"
+              >
+                <input type="hidden" name="id" value={c.id} />
+                <label className="flex flex-col text-xs">
+                  Photo (JPG, PNG or WebP, max 4 MB)
+                  <input
+                    type="file"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                    className="text-xs"
+                  />
+                </label>
+              </ActionForm>
+              {c.image_path && (
+                <ActionForm
+                  action={removeCategoryImageAction}
+                  submitLabel="Remove photo"
+                  danger
+                >
+                  <input type="hidden" name="id" value={c.id} />
+                </ActionForm>
+              )}
+            </div>
             <ActionForm
               action={deleteCategoryAction}
               submitLabel="Delete"

@@ -12,6 +12,7 @@ export interface CategoryRow {
   parent_id: string | null;
   sort_order: number;
   is_active: boolean;
+  image_path: string | null;
 }
 export interface VariantRow {
   id: string;
@@ -70,7 +71,56 @@ export async function saveCategory(
   const { error } = await q;
   if (error) fail(error);
 }
+export async function setCategoryImage(id: string, file: File) {
+  const ext =
+    file.type === "image/png"
+      ? "png"
+      : file.type === "image/webp"
+        ? "webp"
+        : "jpg";
+  const path = `categories/${id}/${randomUUID()}.${ext}`;
+  const up = await db()
+    .storage.from(IMAGE_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (up.error) throw new Error("Image upload failed. Please try again.");
+  const { data: old } = await db()
+    .from("categories")
+    .select("image_path")
+    .eq("id", id)
+    .maybeSingle();
+  const { error } = await db()
+    .from("categories")
+    .update({ image_path: path })
+    .eq("id", id);
+  if (error) {
+    await db().storage.from(IMAGE_BUCKET).remove([path]);
+    fail(error);
+  }
+  const prev = (old as { image_path: string | null } | null)?.image_path;
+  if (prev) await db().storage.from(IMAGE_BUCKET).remove([prev]);
+}
+export async function clearCategoryImage(id: string) {
+  const { data } = await db()
+    .from("categories")
+    .select("image_path")
+    .eq("id", id)
+    .maybeSingle();
+  const prev = (data as { image_path: string | null } | null)?.image_path;
+  const { error } = await db()
+    .from("categories")
+    .update({ image_path: null })
+    .eq("id", id);
+  if (error) fail(error);
+  if (prev) await db().storage.from(IMAGE_BUCKET).remove([prev]);
+}
 export async function deleteCategory(id: string) {
+  const { data } = await db()
+    .from("categories")
+    .select("image_path")
+    .eq("id", id)
+    .maybeSingle();
+  const prev = (data as { image_path: string | null } | null)?.image_path;
+  if (prev) await db().storage.from(IMAGE_BUCKET).remove([prev]);
   const { error } = await db().from("categories").delete().eq("id", id);
   if (error) fail(error);
 }
