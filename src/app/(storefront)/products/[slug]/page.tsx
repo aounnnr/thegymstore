@@ -74,7 +74,7 @@ export default async function ProductPage({ params }: Props) {
   };
 
   return (
-    <main className="grid gap-8 md:grid-cols-2">
+    <main className="grid gap-10 md:grid-cols-2">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -83,7 +83,7 @@ export default async function ProductPage({ params }: Props) {
       />
       <div className="space-y-2">
         {images.length === 0 && (
-          <div className="aspect-square rounded bg-neutral-100" />
+          <div className="aspect-square rounded-xl bg-[var(--soft)]" />
         )}
         {images.map((img, i) => (
           // eslint-disable-next-line @next/next/no-img-element
@@ -92,12 +92,12 @@ export default async function ProductPage({ params }: Props) {
             src={img.url}
             alt={img.alt ?? product.title}
             loading={i === 0 ? "eager" : "lazy"}
-            className="w-full rounded"
+            className="w-full rounded-xl"
           />
         ))}
       </div>
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">{product.title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{product.title}</h1>
         {variants.some(
           (v) =>
             v.compare_at_price !== null && v.compare_at_price > v.selling_price,
@@ -127,7 +127,7 @@ export default async function ProductPage({ params }: Props) {
             available: v.is_available,
           }))}
         />
-        <p className="rounded bg-neutral-50 p-3 text-sm text-neutral-700">
+        <p className="rounded-xl bg-[var(--soft)] p-4 text-sm text-neutral-700">
           {settings?.shipping_fee_enabled
             ? `Shipping: ${formatPkr(settings.shipping_fee_amount)}.`
             : "Free shipping."}{" "}

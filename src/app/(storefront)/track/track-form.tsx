@@ -44,18 +44,12 @@ export function TrackForm() {
             {state.error}
           </p>
         )}
-        <button
-          disabled={pending}
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-60"
-        >
+        <button disabled={pending} className="btn">
           {pending ? "Checking…" : "Track order"}
         </button>
       </form>
       {o && (
-        <section
-          className="max-w-xl space-y-3 rounded border p-4"
-          aria-live="polite"
-        >
+        <section className="max-w-xl space-y-3 card" aria-live="polite">
           <h2 className="text-lg font-semibold">Order {o.order_number}</h2>
           <p>
             <strong>{LABELS[o.status] ?? o.status}</strong>

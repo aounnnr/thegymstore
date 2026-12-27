@@ -158,7 +158,7 @@ export function CheckoutForm({
           />
         </label>
       </div>
-      <aside className="h-fit space-y-4 rounded border p-4">
+      <aside className="h-fit space-y-4 card">
         <h2 className="font-semibold">Order summary</h2>
         <ul className="space-y-1 text-sm">
           {quote.lines.map((l) => (
@@ -180,11 +180,7 @@ export function CheckoutForm({
             {state.error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded bg-black px-4 py-2 text-white disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className="w-full btn">
           {pending ? "Placing order…" : "Place order"}
         </button>
       </aside>

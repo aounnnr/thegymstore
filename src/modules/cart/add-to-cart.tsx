@@ -68,7 +68,7 @@ export function AddToCart({ variants }: { variants: VariantChoice[] }) {
         </label>
         <button
           type="button"
-          className="rounded bg-black px-4 py-2 text-white"
+          className="btn"
           onClick={() => {
             set(addLine(cart, variantId, qty));
             setAdded(true);

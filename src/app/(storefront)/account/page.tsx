@@ -121,7 +121,7 @@ export default async function AccountPage() {
           <p className="text-sm text-neutral-500">No saved addresses yet.</p>
         )}
         {addresses.map((a) => (
-          <div key={a.id} className="space-y-2 rounded border p-3">
+          <div key={a.id} className="space-y-2 card">
             {a.is_default && (
               <p className="text-xs font-medium text-green-700">
                 Default address
