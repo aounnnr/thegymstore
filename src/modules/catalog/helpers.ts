@@ -51,7 +51,7 @@ export function unitMargin(
 }
 
 export const formatPkr = (n: number | string) =>
-  `Rs ${Number(n).toLocaleString("en-PK", { maximumFractionDigits: 0 })}`;
+  `PKR ${Number(n).toLocaleString("en-PK", { maximumFractionDigits: 0 })}`;
 
 export const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",

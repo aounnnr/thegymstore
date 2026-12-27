@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/store/icon";
 import {
   getCategories,
   getSettings,
@@ -15,80 +16,284 @@ export async function generateMetadata() {
   };
 }
 
+// Category photos from the design. Matched by words in the category name; others get a plain tile.
+const CATEGORY_IMAGES: [RegExp, string][] = [
+  [/access|belt|strap|glove/i, "/design/cat-accessories.webp"],
+  [
+    /equip|dumbbell|weight|kettle|barbell|bench|rack/i,
+    "/design/cat-equipment.webp",
+  ],
+  [
+    /essential|shaker|bottle|supplement|nutrition/i,
+    "/design/cat-essentials.webp",
+  ],
+  [/train|rope|band|mat|cardio|yoga/i, "/design/cat-training.webp"],
+  [/sport|bag|duffel|wear/i, "/design/cat-sports.webp"],
+];
+const imageFor = (name: string) =>
+  CATEGORY_IMAGES.find(([re]) => re.test(name))?.[1] ?? null;
+
+const btnPrimary =
+  "inline-flex items-center justify-center gap-2 rounded bg-primary px-7 py-3.5 font-label text-label-lg uppercase tracking-wider text-on-primary transition-transform duration-state-change ease-state-change hover:bg-athletic-red-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+
+function SectionHead({
+  title,
+  sub,
+  right,
+}: {
+  title: string;
+  sub: string;
+  right?: React.ReactNode;
+}) {
+  return (
+    <div className="mb-gutter-xl flex flex-col justify-between gap-gutter-md sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-2">
+        <h2 className="font-headline text-headline-lg-mobile uppercase tracking-tight text-on-surface sm:text-headline-lg">
+          {title}
+        </h2>
+        <p className="font-body text-body-md text-on-surface-variant">{sub}</p>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+const WHY = [
+  [
+    "verified",
+    "Quality Fitness Products",
+    "Gym and training gear chosen for everyday use.",
+  ],
+  [
+    "payments",
+    "Cash on Delivery",
+    "Pay at your doorstep with zero upfront risk.",
+  ],
+  [
+    "local_shipping",
+    "Delivery Across Pakistan",
+    "Orders are dispatched to cities nationwide.",
+  ],
+  [
+    "support_agent",
+    "Customer Support",
+    "Ask our chat assistant or track your order any time.",
+  ],
+  [
+    "call",
+    "Confirmed by Phone",
+    "We call to confirm every order before it ships.",
+  ],
+] as const;
+
 export default async function Home() {
   const [products, categories] = await Promise.all([
-    listProducts({ limit: 12 }).catch(() => null),
+    listProducts({ limit: 7 }).catch(() => null),
     getCategories().catch(() => []),
   ]);
+  const featured = products?.slice(0, 4) ?? [];
+  const arrivals = products?.slice(4, 7) ?? [];
   return (
-    <main className="space-y-10">
-      <section className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-black">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/hero.jpg"
-          alt=""
-          className="absolute inset-y-0 left-0 hidden h-full w-auto opacity-90 md:block"
-        />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-transparent via-black/60 to-black md:block" />
-        <div className="relative flex flex-col items-start gap-5 px-6 py-12 md:ml-[42%] md:px-12 md:py-24">
-          <span className="inline-flex items-center gap-2 rounded-sm border border-[var(--line)] bg-[var(--soft)] px-3 py-1 text-xs font-semibold uppercase tracking-wider">
-            <span className="h-2 w-2 rounded-full bg-[var(--brand)]" />
-            Nationwide delivery and COD across Pakistan
-          </span>
-          <h1 className="text-4xl leading-none md:text-7xl">
-            Built for your next level.
-          </h1>
-          <p className="max-w-md text-[var(--muted)]">
-            Premium fitness gear. Better performance. Stronger you.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/products" className="btn">
-              Shop now
-            </Link>
-            <Link href="/track" className="btn-ghost">
-              Track your order
-            </Link>
+    <>
+      <section className="relative overflow-hidden border-b border-outline-variant bg-surface">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/design/hero.webp"
+            alt=""
+            className="animate-hero-bg h-full w-full object-cover object-center opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/40" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section lg:py-28">
+          <div className="flex max-w-2xl flex-col gap-gutter-lg">
+            <div className="animate-hero-1 inline-flex items-center gap-2 self-start rounded-sm border border-outline-variant bg-surface-container/90 px-3 py-1">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              <span className="font-label text-label-sm uppercase tracking-wider text-on-surface">
+                Nationwide Delivery &amp; COD Across Pakistan
+              </span>
+            </div>
+            <h1 className="animate-hero-2 text-balance font-display text-display-xl-mobile uppercase tracking-tight text-on-surface sm:text-display-lg md:text-display-xl">
+              BUILT FOR YOUR NEXT LEVEL.
+            </h1>
+            <p className="animate-hero-3 max-w-prose text-pretty font-body text-body-lg text-on-surface-variant">
+              Premium Fitness Gear. Better Performance. Stronger You.
+            </p>
+            <div className="animate-hero-4 flex flex-wrap items-center gap-gutter-md pt-2">
+              <Link href="/products" className={btnPrimary}>
+                SHOP NOW
+                <Icon name="arrow_forward" size={18} />
+              </Link>
+              <Link
+                href="/#categories"
+                className="inline-flex items-center justify-center gap-2 rounded border border-outline bg-surface-container/90 px-7 py-3.5 font-label text-label-lg uppercase tracking-wider text-on-surface transition-transform duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-container-high active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                EXPLORE COLLECTION
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
       {categories.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-3xl">Shop by category</h2>
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-            {categories.slice(0, 10).map((c) => (
-              <li key={c.id}>
+        <section
+          id="categories"
+          className="mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section"
+        >
+          <SectionHead
+            title="Shop by Category"
+            sub="Training equipment built for commercial gyms and home setups."
+            right={
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-1.5 font-label text-label-lg text-on-surface transition-colors duration-state-change hover:text-primary"
+              >
+                View All Gear
+                <Icon name="arrow_forward" size={18} />
+              </Link>
+            }
+          />
+          <div className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-5">
+            {categories.slice(0, 5).map((c) => {
+              const img = imageFor(c.name);
+              return (
                 <Link
+                  key={c.id}
                   href={`/products?category=${c.slug}`}
-                  className="group flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--soft)] p-4 font-semibold transition hover:-translate-y-1 hover:border-[var(--brand)]"
+                  className="group flex flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container transition-transform duration-card-lift ease-card-lift hover:-translate-y-1 hover:border-primary"
                 >
-                  {c.name}
-                  <span
-                    className="text-[var(--muted)] group-hover:text-[var(--brand)]"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
+                  <div className="flex aspect-square items-center justify-center overflow-hidden bg-surface-container-high">
+                    {img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={img}
+                        alt={c.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-card-lift ease-card-lift group-hover:scale-105"
+                      />
+                    ) : (
+                      <Icon
+                        name="fitness_center"
+                        size={48}
+                        className="text-outline"
+                      />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 p-4">
+                    <h3 className="font-title text-title-md text-on-surface">
+                      {c.name}
+                    </h3>
+                    <Icon
+                      name="arrow_forward"
+                      size={18}
+                      className="text-on-surface-variant group-hover:text-primary"
+                    />
+                  </div>
                 </Link>
-              </li>
-            ))}
-          </ul>
+              );
+            })}
+          </div>
         </section>
       )}
-      <section className="space-y-4">
-        <h2 className="text-3xl">Latest products</h2>
+
+      <section
+        id="best-sellers"
+        className="mx-auto max-w-7xl border-t border-outline-variant px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section"
+      >
+        <SectionHead
+          title="Featured Products"
+          sub="Top picks from the store, ready to ship across Pakistan."
+          right={
+            <span className="font-label text-label-md uppercase tracking-wider text-on-surface-variant">
+              {featured.length} Featured Products
+            </span>
+          }
+        />
         {products === null ? (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-red-400">
             We could not load products right now. Please try again in a moment.
           </p>
         ) : (
-          <>
-            <ProductGrid products={products} />
-            <Link href="/products" className="btn-ghost">
-              See all products
-            </Link>
-          </>
+          <ProductGrid products={featured} />
         )}
       </section>
-    </main>
+
+      <section className="relative overflow-hidden border-y border-outline-variant bg-surface-container">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/design/banner.webp"
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover object-center opacity-70"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/30" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section">
+          <div className="flex max-w-xl flex-col gap-gutter-md">
+            <h2 className="text-balance font-display text-display-lg-mobile uppercase tracking-tight text-on-surface sm:text-display-lg">
+              UPGRADE YOUR TRAINING GAME.
+            </h2>
+            <p className="text-pretty font-body text-body-lg text-on-surface-variant">
+              Outfitting a personal garage gym or a studio? Browse the full
+              range of strength and conditioning gear.
+            </p>
+            <div className="pt-2">
+              <Link href="/products" className={btnPrimary}>
+                Shop Collection
+                <Icon name="arrow_forward" size={18} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {arrivals.length > 0 && (
+        <section
+          id="new-arrivals"
+          className="mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section"
+        >
+          <SectionHead
+            title="New Arrivals"
+            sub="Freshly landed accessories and conditioning essentials."
+            right={
+              <span className="rounded-sm border border-outline-variant bg-surface-container px-2.5 py-1 font-label text-label-md uppercase tracking-wider text-on-surface">
+                Just In
+              </span>
+            }
+          />
+          <ProductGrid products={arrivals} columns={3} describe />
+        </section>
+      )}
+
+      <section
+        id="why-us"
+        className="border-t border-outline-variant bg-surface-container/50"
+      >
+        <div className="mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section">
+          <SectionHead
+            title="Why Train With Us"
+            sub="Built for reliability from our warehouse to your workout floor."
+          />
+          <div className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-5">
+            {WHY.map(([icon, title, text]) => (
+              <article
+                key={title}
+                className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface-container p-6"
+              >
+                <Icon name={icon} size={28} className="text-primary" />
+                <h3 className="font-title text-title-md text-on-surface">
+                  {title}
+                </h3>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  {text}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
