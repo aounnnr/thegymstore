@@ -17,9 +17,6 @@ const LINKS = [
 export function Brand({ className = "" }: { className?: string }) {
   return (
     <span className={`flex items-center gap-2.5 ${className}`}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-primary">
-        <Icon name="fitness_center" size={20} className="text-on-primary" />
-      </span>
       <span className="whitespace-nowrap font-display text-headline-sm uppercase tracking-tight text-on-surface">
         THE GYM STORE
       </span>
