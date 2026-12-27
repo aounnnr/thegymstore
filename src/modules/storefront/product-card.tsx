@@ -9,8 +9,11 @@ export function ProductGrid({ products }: { products: StoreProduct[] }) {
     <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
       {products.map((p) => (
         <li key={p.id}>
-          <Link href={`/products/${p.slug}`} className="group block space-y-3">
-            <div className="aspect-square overflow-hidden rounded-xl bg-[var(--soft)]">
+          <Link
+            href={`/products/${p.slug}`}
+            className="group block overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--soft)] transition hover:-translate-y-1 hover:border-[var(--brand)]"
+          >
+            <div className="aspect-square overflow-hidden bg-[var(--soft-high)]">
               {p.image && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -21,14 +24,16 @@ export function ProductGrid({ products }: { products: StoreProduct[] }) {
                 />
               )}
             </div>
-            <h3 className="text-sm font-medium leading-snug group-hover:underline">
-              {p.title}
-            </h3>
-            <p className="text-sm font-semibold">
-              {p.price_from === null
-                ? "Out of stock"
-                : `From ${formatPkr(p.price_from)}`}
-            </p>
+            <div className="space-y-2 p-4">
+              <h3 className="font-semibold leading-snug">{p.title}</h3>
+              <p className="font-mono-price text-sm">
+                {p.price_from === null ? (
+                  <span className="text-[var(--muted)]">Out of stock</span>
+                ) : (
+                  `From ${formatPkr(p.price_from)}`
+                )}
+              </p>
+            </div>
           </Link>
         </li>
       ))}

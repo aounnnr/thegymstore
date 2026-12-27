@@ -95,3 +95,106 @@ body {
     padding: 1.1rem;
   }
 }
+
+/* ---- Storefront dark theme (scoped so the admin panel keeps its own look) ---- */
+.store {
+  --background: #080808;
+  --foreground: #ffffff;
+  --muted: #b8b8b8;
+  --line: #313030;
+  --soft: #171717;
+  --soft-high: #1c1b1b;
+  --outline: #474746;
+  --accent-hover: #bf0029;
+  --font-display: "Sofia Sans Semi Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Afacad Flux", system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  color-scheme: dark;
+}
+.store h1,
+.store h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.store .font-mono-price {
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-weight: 600;
+}
+.store *,
+.store ::before,
+.store ::after {
+  border-color: var(--line);
+}
+.store ::selection {
+  background: var(--brand);
+  color: #fff;
+}
+.store input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.store select,
+.store textarea {
+  background: var(--background);
+  border-color: var(--outline);
+  color: #fff;
+}
+.store input:focus,
+.store select:focus,
+.store textarea:focus {
+  border-color: var(--brand);
+}
+.store .btn {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.85rem;
+  border-radius: 0.5rem;
+}
+.store .btn-ghost {
+  border-color: var(--outline);
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.8rem;
+  border-radius: 0.5rem;
+}
+.store .btn-ghost:hover {
+  background: var(--soft-high);
+  border-color: #fff;
+}
+.store .card {
+  background: var(--soft);
+  border-color: var(--line);
+  border-radius: 0.75rem;
+}
+/* map the light-theme utility colors used across storefront components */
+.store .bg-white {
+  background: var(--soft);
+}
+.store .bg-neutral-50,
+.store .bg-neutral-100 {
+  background: var(--soft-high);
+}
+.store .text-neutral-500,
+.store .text-neutral-600,
+.store .text-neutral-700 {
+  color: var(--muted);
+}
+.store .text-neutral-800 {
+  color: #e5e5e5;
+}
+.store .border-neutral-300 {
+  border-color: var(--outline);
+}
+.store .text-red-600 {
+  color: #ff6b6b;
+}
+.store .text-green-700 {
+  color: #22c55e;
+}
+.store .hover\:underline:hover,
+.store a.underline {
+  text-underline-offset: 3px;
+}
