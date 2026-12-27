@@ -108,15 +108,12 @@ export default async function Home() {
         </div>
         <div className="relative mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section lg:py-28">
           <div className="flex max-w-2xl flex-col gap-gutter-lg">
-            <div className="animate-hero-1 inline-flex items-center gap-2 self-start rounded-sm border border-outline-variant bg-surface-container/90 px-3 py-1">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              <span className="font-label text-label-sm uppercase tracking-wider text-on-surface">
-                Nationwide Delivery &amp; COD Across Pakistan
-              </span>
-            </div>
             <h1 className="animate-hero-2 text-balance font-display text-display-xl-mobile uppercase tracking-tight text-on-surface sm:text-display-lg md:text-display-xl">
               BUILT FOR YOUR NEXT LEVEL.
             </h1>
+            <p className="animate-hero-1 font-label text-label-sm uppercase tracking-wider text-on-surface">
+              Nationwide Delivery &amp; COD Across Pakistan
+            </p>
             <p className="animate-hero-3 max-w-prose text-pretty font-body text-body-lg text-on-surface-variant">
               Premium Fitness Gear. Better Performance. Stronger You.
             </p>
