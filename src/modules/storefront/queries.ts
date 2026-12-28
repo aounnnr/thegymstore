@@ -36,6 +36,7 @@ export interface StoreSettings {
   store_name: string;
   shipping_fee_enabled: boolean;
   shipping_fee_amount: number;
+  announcement: string;
 }
 
 export async function getSettings(): Promise<StoreSettings> {
@@ -52,7 +53,50 @@ export async function getSettings(): Promise<StoreSettings> {
         : "TheGYMStore",
     shipping_fee_enabled: m.get("shipping_fee_enabled") === true,
     shipping_fee_amount: Number(m.get("shipping_fee_amount") ?? 0),
+    announcement:
+      typeof m.get("announcement_text") === "string"
+        ? (m.get("announcement_text") as string).trim()
+        : "",
   };
+}
+
+export interface StorePage {
+  slug: string;
+  title: string;
+  body: string;
+}
+export async function getPages(): Promise<StorePage[]> {
+  const { data } = await publicClient()
+    .from("storefront_pages")
+    .select("slug,title,body")
+    .order("sort_order")
+    .order("title");
+  return (data ?? []) as StorePage[];
+}
+export async function getPage(slug: string): Promise<StorePage | null> {
+  const { data } = await publicClient()
+    .from("storefront_pages")
+    .select("slug,title,body")
+    .eq("slug", slug)
+    .maybeSingle();
+  return (data as StorePage | null) ?? null;
+}
+
+export interface StoreReview {
+  id: string;
+  customer_name: string;
+  rating: number;
+  body: string;
+  created_at: string;
+}
+export async function getReviews(productId: string): Promise<StoreReview[]> {
+  const { data } = await publicClient()
+    .from("storefront_reviews")
+    .select("id,customer_name,rating,body,created_at")
+    .eq("product_id", productId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return (data ?? []) as StoreReview[];
 }
 
 export async function getCategories(): Promise<StoreCategory[]> {

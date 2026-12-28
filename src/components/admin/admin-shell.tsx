@@ -11,15 +11,15 @@ const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/products", label: "Products", icon: "inventory_2" },
   { href: "/admin/categories", label: "Categories", icon: "category" },
-  { label: "Inventory", icon: "warehouse" },
+  { href: "/admin/inventory", label: "Inventory", icon: "warehouse" },
   { href: "/admin/orders", label: "Orders", icon: "shopping_bag", badge: true },
-  { label: "Customers", icon: "group" },
-  { label: "Suppliers", icon: "local_shipping" },
-  { label: "Discounts & Coupons", icon: "sell" },
-  { label: "Reviews", icon: "star" },
+  { href: "/admin/customers", label: "Customers", icon: "group" },
+  { href: "/admin/suppliers", label: "Suppliers", icon: "local_shipping" },
+  { href: "/admin/discounts", label: "Discounts & Coupons", icon: "sell" },
+  { href: "/admin/reviews", label: "Reviews", icon: "star" },
   { label: "AI Assistant", icon: "auto_awesome" },
-  { label: "Analytics & Reports", icon: "bar_chart" },
-  { label: "Content Management", icon: "web" },
+  { href: "/admin/analytics", label: "Analytics & Reports", icon: "bar_chart" },
+  { href: "/admin/content", label: "Content Management", icon: "web" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
 
@@ -29,6 +29,13 @@ const TITLES: Record<string, string> = {
   "/admin/categories": "Categories",
   "/admin/orders": "Orders",
   "/admin/settings": "Settings",
+  "/admin/inventory": "Inventory",
+  "/admin/customers": "Customers",
+  "/admin/suppliers": "Suppliers",
+  "/admin/discounts": "Discounts & Coupons",
+  "/admin/reviews": "Reviews",
+  "/admin/analytics": "Analytics & Reports",
+  "/admin/content": "Content Management",
 };
 
 export function AdminShell({

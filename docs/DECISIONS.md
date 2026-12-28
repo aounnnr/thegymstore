@@ -105,3 +105,14 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 - **SEO (on-site only)**: metadataBase from `SITE_URL`, default Open Graph/Twitter card, Organization + WebSite JSON-LD on home, BreadcrumbList on products, `robots.txt` blocks admin/account/checkout/cart/api.
 - **Profit & Margin** (dashboard): delivered orders = items + shipping charged − supplier cost − courier/other costs; refused/returned = loss of courier + return + other costs. Orders with missing costs are counted and warned about, never guessed.
 - **AI Insights** (dashboard): admin-only, rate-limited with the shared `ai:admin` bucket, sends totals only (no customer data); text is never saved or auto-applied.
+
+## Modules 9–16 — remaining admin modules (migration `0006_admin_modules.sql`)
+
+- **Settings**: store name, shipping fee; read-only AI key/model status (values never shown).
+- **Customers**: one record per phone; order counts, delivered spend, failed (refused/returned) count flags risk; private notes.
+- **Suppliers**: private supplier list (e.g. HHC), products can be linked; never shown on the public store.
+- **Inventory**: optional manual stock count and low-stock threshold per variant, plus the Available switch. Orders do **not** auto-change stock (supplier stock is not visible to us), so counts are the owner's own.
+- **Discounts & Coupons**: percent or fixed (whole PKR) off the items subtotal, optional minimum, max uses, expiry. Validated again inside `create_order` (same transaction as the order); an invalid code fails the whole order rather than silently ignoring it. Discount and code are stored on the order; profit and margin subtract the discount.
+- **Reviews**: only customers with a _delivered_ order containing the product (order number + phone) can submit; one per order and product; hidden until the owner approves; first name only; product rich result only when real approved reviews exist. No invented reviews.
+- **Content Management**: announcement bar and info pages (`/pages/slug`) written by the owner; nothing pre-filled, so no return/shipping policy is claimed until written.
+- **Analytics & Reports**: confirmation rate, delivery success, average order value, repeat customers, cities, traffic sources, products, coupon use — all from real orders.

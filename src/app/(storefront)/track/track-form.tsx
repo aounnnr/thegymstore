@@ -87,7 +87,8 @@ export function TrackForm() {
             ))}
           </ul>
           <p className="text-sm">
-            Subtotal {formatPkr(o.subtotal)}, shipping{" "}
+            Subtotal {formatPkr(o.subtotal)},{" "}
+            {o.discount ? `discount -${formatPkr(o.discount)}, ` : ""}shipping{" "}
             {o.shipping_fee > 0 ? formatPkr(o.shipping_fee) : "free"},{" "}
             <strong>total {formatPkr(o.total)}</strong>, cash on delivery.
           </p>

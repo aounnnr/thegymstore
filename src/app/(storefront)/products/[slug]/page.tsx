@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getProductBySlug, getSettings } from "@/modules/storefront/queries";
+import {
+  getProductBySlug,
+  getReviews,
+  getSettings,
+} from "@/modules/storefront/queries";
+import { ReviewForm } from "./review-form";
 import { formatPkr } from "@/modules/catalog/helpers";
 import { AddToCart } from "@/modules/cart/add-to-cart";
 
@@ -53,6 +58,10 @@ export default async function ProductPage({ params }: Props) {
     );
   if (!found) notFound();
   const { product, variants, images } = found;
+  const reviews = await getReviews(product.id).catch(() => []);
+  const avg = reviews.length
+    ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length
+    : 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -62,6 +71,15 @@ export default async function ProductPage({ params }: Props) {
       product.meta_description || plain(product.description, 300) || undefined,
     image: images.map((i) => i.url),
     url: `${siteUrl()}/products/${product.slug}`,
+    ...(reviews.length
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: avg.toFixed(1),
+            reviewCount: reviews.length,
+          },
+        }
+      : {}),
     offers: variants.map((v) => ({
       "@type": "Offer",
       priceCurrency: "PKR",
@@ -164,6 +182,31 @@ export default async function ProductPage({ params }: Props) {
           </div>
         )}
       </div>
+      <section className="space-y-4 md:col-span-2">
+        <h2 className="text-xl font-bold">
+          Customer reviews
+          {reviews.length > 0 && (
+            <span className="ml-2 text-sm font-normal text-neutral-600">
+              {avg.toFixed(1)} / 5 from {reviews.length} verified buyer
+              {reviews.length > 1 ? "s" : ""}
+            </span>
+          )}
+        </h2>
+        {reviews.length === 0 && (
+          <p className="text-sm text-neutral-600">No reviews yet.</p>
+        )}
+        {reviews.map((r) => (
+          <div key={r.id} className="border-b border-neutral-200 pb-3 text-sm">
+            <div>
+              {"★".repeat(r.rating)}
+              {"☆".repeat(5 - r.rating)}{" "}
+              <span className="text-neutral-600">{r.customer_name}</span>
+            </div>
+            <p className="whitespace-pre-line">{r.body}</p>
+          </div>
+        ))}
+        <ReviewForm productId={product.id} />
+      </section>
     </main>
   );
 }

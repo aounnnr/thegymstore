@@ -34,13 +34,25 @@ export function useQuote() {
   };
 }
 
-export function Summary({ quote }: { quote: Quote }) {
+export function Summary({
+  quote,
+  discount = 0,
+}: {
+  quote: Quote;
+  discount?: number;
+}) {
   return (
     <dl className="space-y-1 text-sm">
       <div className="flex justify-between">
         <dt>Subtotal</dt>
         <dd>{formatPkr(quote.subtotal)}</dd>
       </div>
+      {discount > 0 && (
+        <div className="flex justify-between">
+          <dt>Discount</dt>
+          <dd>-{formatPkr(discount)}</dd>
+        </div>
+      )}
       <div className="flex justify-between">
         <dt>Shipping</dt>
         <dd>
@@ -51,7 +63,7 @@ export function Summary({ quote }: { quote: Quote }) {
       </div>
       <div className="flex justify-between border-t pt-1 text-base font-semibold">
         <dt>Total (cash on delivery)</dt>
-        <dd>{formatPkr(quote.total)}</dd>
+        <dd>{formatPkr(quote.total - discount)}</dd>
       </div>
     </dl>
   );

@@ -147,6 +147,7 @@ export interface MarginOrder {
   created_at: string;
   subtotal: number;
   shipping_fee_charged: number;
+  discount_amount?: number;
   actual_courier_cost: number | null;
   return_cost: number | null;
   other_cost: number | null;
@@ -170,7 +171,7 @@ export function marginSummary(orders: MarginOrder[]) {
       (o.actual_courier_cost ?? 0) + (o.return_cost ?? 0) + (o.other_cost ?? 0);
     if (o.status === "delivered") {
       delivered += 1;
-      revenue += o.subtotal + o.shipping_fee_charged;
+      revenue += o.subtotal - (o.discount_amount ?? 0) + o.shipping_fee_charged;
       let supplier = 0;
       let missing = o.actual_courier_cost === null;
       for (const i of o.items) {

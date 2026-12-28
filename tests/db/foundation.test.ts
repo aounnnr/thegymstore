@@ -72,13 +72,14 @@ describe("positive control", () => {
 });
 
 describe("public_settings view", () => {
-  it("anon sees only the four public keys", async () => {
+  it("anon sees only the public keys", async () => {
     const r = await as(db, "anon", null, () =>
       db.query<{ key: string }>(
         "select key from public.public_settings order by key",
       ),
     );
     expect(r.rows.map((x) => x.key)).toEqual([
+      "announcement_text",
       "currency",
       "shipping_fee_amount",
       "shipping_fee_enabled",

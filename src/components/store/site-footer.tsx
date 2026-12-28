@@ -5,9 +5,11 @@ const link = "transition-colors hover:text-on-surface";
 
 export function SiteFooter({
   categories,
+  pages = [],
   shippingNote,
 }: {
   categories: { id: string; name: string; slug: string }[];
+  pages?: { slug: string; title: string }[];
   shippingNote: string;
 }) {
   return (
@@ -63,6 +65,13 @@ export function SiteFooter({
                   Your Cart
                 </Link>
               </li>
+              {pages.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/pages/${p.slug}`} className={link}>
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="flex flex-col gap-3">

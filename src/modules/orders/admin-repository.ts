@@ -59,6 +59,8 @@ export interface OrderRow {
   notes: string | null;
   subtotal: number;
   shipping_fee_charged: number;
+  discount_amount?: number;
+  coupon_code?: string | null;
   total: number;
   confirmation_status: string;
   confirmed_at: string | null;
@@ -200,7 +202,7 @@ export async function marginData(
   const { data, error } = await db()
     .from("orders")
     .select(
-      "status,created_at,subtotal,shipping_fee_charged,actual_courier_cost,return_cost,other_cost,order_items(quantity,unit_supplier_cost)",
+      "status,created_at,subtotal,shipping_fee_charged,discount_amount,actual_courier_cost,return_cost,other_cost,order_items(quantity,unit_supplier_cost)",
     )
     .gte("created_at", since)
     .in("status", ["delivered", "refused", "returned"])
@@ -212,6 +214,7 @@ export async function marginData(
     created_at: String(r.created_at),
     subtotal: Number(r.subtotal),
     shipping_fee_charged: Number(r.shipping_fee_charged),
+    discount_amount: Number(r.discount_amount ?? 0),
     actual_courier_cost: n(r.actual_courier_cost),
     return_cost: n(r.return_cost),
     other_cost: n(r.other_cost),
