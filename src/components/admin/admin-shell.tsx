@@ -20,7 +20,7 @@ const NAV: NavItem[] = [
   { label: "AI Assistant", icon: "auto_awesome" },
   { label: "Analytics & Reports", icon: "bar_chart" },
   { label: "Content Management", icon: "web" },
-  { label: "Settings", icon: "settings" },
+  { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
 
 const TITLES: Record<string, string> = {
@@ -28,6 +28,7 @@ const TITLES: Record<string, string> = {
   "/admin/products": "Products",
   "/admin/categories": "Categories",
   "/admin/orders": "Orders",
+  "/admin/settings": "Settings",
 };
 
 export function AdminShell({
