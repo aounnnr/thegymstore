@@ -12,6 +12,7 @@ import {
 } from "@/modules/orders/schemas";
 import {
   placeOrder,
+  previewCoupon,
   rateLimit,
   trackOrder,
   type TrackedOrder,
@@ -22,6 +23,25 @@ export async function quoteCartAction(lines: unknown): Promise<Quote | null> {
     return await quoteCart(lines);
   } catch {
     return null;
+  }
+}
+
+export async function couponPreviewAction(
+  code: string,
+  subtotal: number,
+): Promise<{ discount: number } | { error: string }> {
+  const bad = { error: "That discount code is not valid for this order." };
+  const c = String(code ?? "")
+    .trim()
+    .slice(0, 30);
+  if (!c || !Number.isFinite(subtotal)) return bad;
+  try {
+    if (!(await rateLimit(`coupon:${await clientIp()}`, 900, 20)))
+      return { error: "Too many attempts. Please try again in a few minutes." };
+    const d = await previewCoupon(c, subtotal);
+    return d === null ? bad : { discount: d };
+  } catch {
+    return { error: "Something went wrong. Please try again." };
   }
 }
 
@@ -73,6 +93,7 @@ export async function placeOrderAction(
       address: v.address,
       landmark: v.landmark,
       notes: v.notes,
+      coupon: v.coupon,
       items: v.cart.map((l) => ({
         variant_id: l.variantId,
         quantity: l.quantity,

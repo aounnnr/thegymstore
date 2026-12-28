@@ -12,7 +12,11 @@ import { formatPkr } from "@/modules/catalog/helpers";
 import { chatAction } from "@/app/(storefront)/chat/actions";
 import { ChatWidget } from "@/modules/chat/chat-widget";
 import { UtmCapture } from "@/modules/cart/utm-capture";
-import { getCategories, getSettings } from "@/modules/storefront/queries";
+import {
+  getCategories,
+  getPages,
+  getSettings,
+} from "@/modules/storefront/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +25,10 @@ export default async function StorefrontLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, categories] = await Promise.all([
+  const [settings, categories, pages] = await Promise.all([
     getSettings().catch(() => null),
     getCategories().catch(() => []),
+    getPages().catch(() => []),
   ]);
   const shippingNote = settings?.shipping_fee_enabled
     ? `Shipping: ${formatPkr(settings.shipping_fee_amount)} per order.`
@@ -32,9 +37,18 @@ export default async function StorefrontLayout({
     <div className="store flex min-h-screen flex-1 flex-col bg-surface font-body text-on-surface antialiased selection:bg-primary selection:text-on-primary">
       <UtmCapture />
       <ChatWidget action={chatAction} />
+      {settings?.announcement && (
+        <div className="bg-primary px-4 py-2 text-center font-label text-label-md text-on-primary">
+          {settings.announcement}
+        </div>
+      )}
       <SiteHeader />
       <PageShell>{children}</PageShell>
-      <SiteFooter categories={categories} shippingNote={shippingNote} />
+      <SiteFooter
+        categories={categories}
+        pages={pages}
+        shippingNote={shippingNote}
+      />
     </div>
   );
 }

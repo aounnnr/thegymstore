@@ -1,0 +1,184 @@
+import { describe, it, expect, beforeAll } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import { freshDb, as } from "./harness";
+
+let db: PGlite;
+let pid: string;
+let vid: string;
+let n = 0;
+const PHONE = "+923001234567";
+const denied = (p: Promise<unknown>) => expect(p).rejects.toThrow();
+
+async function order(coupon: string | null = null) {
+  const r = await db.query<{ r: { order_id: string; total: string } }>(
+    "select public.create_order($1,null,'Ali Khan',$2,'Lahore','House 1, Street 2','','',$3::jsonb,'{}'::jsonb,$4) as r",
+    [
+      `key-${++n}-abcdefgh`,
+      PHONE,
+      JSON.stringify([{ variant_id: vid, quantity: 2 }]),
+      coupon,
+    ],
+  );
+  return r.rows[0].r;
+}
+const coupon = (code: string, kind: string, value: number, extra = "") =>
+  db.query(
+    `insert into public.coupons (code, kind, value ${extra ? "," + extra.split("=")[0] : ""}) values ($1,$2,$3 ${extra ? "," + extra.split("=")[1] : ""})`,
+    [code, kind, value],
+  );
+
+beforeAll(async () => {
+  db = await freshDb();
+  pid = (
+    await db.query<{ id: string }>(
+      "insert into public.products (title, slug, status) values ('Shirt','shirt','published') returning id",
+    )
+  ).rows[0].id;
+  vid = (
+    await db.query<{ id: string }>(
+      "insert into public.product_variants (product_id, selling_price, supplier_cost) values ($1,1000,600) returning id",
+      [pid],
+    )
+  ).rows[0].id;
+});
+
+describe("coupons", () => {
+  it("applies a percent coupon, records it and counts the use", async () => {
+    await coupon("SAVE10", "percent", 10);
+    const r = await order("save10");
+    expect(Number(r.total)).toBe(1800);
+    const o = (
+      await db.query<Record<string, string>>(
+        "select discount_amount, coupon_code from public.orders where id=$1",
+        [r.order_id],
+      )
+    ).rows[0];
+    expect(o).toMatchObject({
+      discount_amount: "200.00",
+      coupon_code: "SAVE10",
+    });
+    const c = await db.query<{ used_count: number }>(
+      "select used_count from public.coupons where code='SAVE10'",
+    );
+    expect(c.rows[0].used_count).toBe(1);
+  });
+  it("caps a fixed coupon at the subtotal", async () => {
+    await coupon("BIG", "fixed", 99999);
+    expect(Number((await order("BIG")).total)).toBe(0);
+  });
+  it("rejects unknown, exhausted, expired, inactive and below-minimum coupons", async () => {
+    await coupon("ONCE", "fixed", 100, "max_uses=1");
+    await order("ONCE");
+    await denied(order("ONCE"));
+    await denied(order("NOPE"));
+    await coupon("OLD", "fixed", 100, "expires_at='2020-01-01'");
+    await denied(order("OLD"));
+    await coupon("MIN", "fixed", 100, "min_subtotal=5000");
+    await denied(order("MIN"));
+    await coupon("OFF", "fixed", 100, "is_active=false");
+    await denied(order("OFF"));
+  });
+  it("a failed coupon does not create an order", async () => {
+    const before = (await db.query("select 1 from public.orders")).rows.length;
+    await denied(order("NOPE"));
+    expect((await db.query("select 1 from public.orders")).rows.length).toBe(
+      before,
+    );
+  });
+  it("previews the discount and is closed to browser roles", async () => {
+    const r = await db.query<{ d: string }>(
+      "select public.preview_coupon('save10', 1000) as d",
+    );
+    expect(Number(r.rows[0].d)).toBe(100);
+    await denied(
+      as(db, "anon", null, () =>
+        db.query("select public.preview_coupon('SAVE10',1000)"),
+      ),
+    );
+    await denied(
+      as(db, "anon", null, () => db.query("select * from public.coupons")),
+    );
+  });
+});
+
+describe("reviews", () => {
+  let delivered: string;
+  it("needs a delivered order containing the product", async () => {
+    const o = await order();
+    delivered = o.order_id;
+    const submit = (phone = PHONE, rating = 5) =>
+      db.query(
+        "select public.submit_review($1,$2,$3,$4,'Great quality shirt')",
+        [pid, "GS-0", phone, rating],
+      );
+    await denied(submit());
+    const num = (
+      await db.query<{ order_number: string }>(
+        "select order_number from public.orders where id=$1",
+        [delivered],
+      )
+    ).rows[0].order_number;
+    await db.query("update public.orders set status='delivered' where id=$1", [
+      delivered,
+    ]);
+    const go = (phone: string, rating: number) =>
+      db.query(
+        "select public.submit_review($1,$2,$3,$4,'Great quality shirt')",
+        [pid, num, phone, rating],
+      );
+    await denied(go("+923009999999", 5));
+    await denied(go(PHONE, 9));
+    await go(PHONE, 5);
+    await denied(go(PHONE, 4)); // one review per order and product
+  });
+  it("is hidden until approved and shows first name only", async () => {
+    const hidden = await as(db, "anon", null, () =>
+      db.query("select * from public.storefront_reviews"),
+    );
+    expect(hidden.rows).toHaveLength(0);
+    await db.query("update public.reviews set status='approved'");
+    const shown = await as(db, "anon", null, () =>
+      db.query<{ customer_name: string }>(
+        "select * from public.storefront_reviews",
+      ),
+    );
+    expect(shown.rows).toHaveLength(1);
+    expect(shown.rows[0].customer_name).toBe("Ali");
+    await denied(
+      as(db, "anon", null, () => db.query("select * from public.reviews")),
+    );
+  });
+});
+
+describe("content pages and suppliers", () => {
+  it("shows only published pages to the public", async () => {
+    await db.query(
+      "insert into public.content_pages (slug,title,body,is_published) values ('about','About','Hi',true),('draft','Draft','x',false)",
+    );
+    const r = await as(db, "anon", null, () =>
+      db.query<{ slug: string }>("select slug from public.storefront_pages"),
+    );
+    expect(r.rows.map((x) => x.slug)).toEqual(["about"]);
+    await denied(
+      as(db, "anon", null, () =>
+        db.query("select * from public.content_pages"),
+      ),
+    );
+  });
+  it("keeps suppliers closed to the public and links products", async () => {
+    const s = (
+      await db.query<{ id: string }>(
+        "insert into public.suppliers (name) values ('HHC') returning id",
+      )
+    ).rows[0].id;
+    await db.query("update public.products set supplier_id=$1", [s]);
+    await denied(
+      as(db, "anon", null, () => db.query("select * from public.suppliers")),
+    );
+    await db.query("delete from public.suppliers");
+    const p = await db.query<{ supplier_id: string | null }>(
+      "select supplier_id from public.products",
+    );
+    expect(p.rows[0].supplier_id).toBeNull();
+  });
+});

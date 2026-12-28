@@ -132,13 +132,16 @@ export default async function OrderPage({
             ))}
           </ul>
           <p className="border-t pt-2">
-            Subtotal {formatPkr(o.subtotal)} · Shipping{" "}
-            {formatPkr(o.shipping_fee_charged)} ·{" "}
+            Subtotal {formatPkr(o.subtotal)} ·{" "}
+            {o.discount_amount
+              ? `Discount ${o.coupon_code ?? ""} -${formatPkr(o.discount_amount)} · `
+              : ""}
+            Shipping {formatPkr(o.shipping_fee_charged)} ·{" "}
             <strong>Total {formatPkr(o.total)}</strong>
           </p>
           <p className="text-xs text-neutral-600">
             {costKnown
-              ? `Supplier cost ${formatPkr(cost)} · estimated margin before courier ${formatPkr(o.subtotal - cost)}`
+              ? `Supplier cost ${formatPkr(cost)} · estimated margin before courier ${formatPkr(o.subtotal - (o.discount_amount ?? 0) - cost)}`
               : "Some items have no supplier cost, so margin cannot be calculated."}
           </p>
         </div>

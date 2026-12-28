@@ -12,6 +12,7 @@ export interface PlaceOrderInput {
   items: { variant_id: string; quantity: number }[];
   utm: Record<string, string>;
   userId?: string | null;
+  coupon?: string;
 }
 
 export async function rateLimit(
@@ -42,9 +43,22 @@ export async function placeOrder(
     p_notes: i.notes,
     p_items: i.items,
     p_utm: i.utm,
+    p_coupon: i.coupon || null,
   });
   if (error) throw new Error(error.message);
   return data as { order_number: string; total: number; created: boolean };
+}
+
+export async function previewCoupon(
+  code: string,
+  subtotal: number,
+): Promise<number | null> {
+  const { data, error } = await serviceClient().rpc("preview_coupon", {
+    p_code: code,
+    p_subtotal: subtotal,
+  });
+  if (error) throw new Error(error.message);
+  return data === null || data === undefined ? null : Number(data);
 }
 
 export interface TrackedOrder {
@@ -52,6 +66,7 @@ export interface TrackedOrder {
   status: string;
   placed_at: string;
   subtotal: number;
+  discount?: number;
   shipping_fee: number;
   total: number;
   city: string;

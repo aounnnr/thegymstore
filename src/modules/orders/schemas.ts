@@ -25,6 +25,7 @@ export const checkoutSchema = z.object({
     .max(5000)
     .transform((v) => parseCart(v))
     .refine((c) => c.length > 0, "Your cart is empty."),
+  coupon: clean(30).optional().default(""),
   utm_source: clean(100).optional().default(""),
   utm_medium: clean(100).optional().default(""),
   utm_campaign: clean(100).optional().default(""),
@@ -48,6 +49,8 @@ export function orderErrorMessage(message: string): string {
     return "You can order up to 10 of each item.";
   if (message.includes("invalid_phone"))
     return "Enter a valid Pakistani mobile number, like 0300 1234567.";
+  if (message.includes("invalid_coupon"))
+    return "That discount code is not valid for this order. Remove it or check the code.";
   if (message.includes("empty_cart")) return "Your cart is empty.";
   return "We could not place your order. Please try again.";
 }

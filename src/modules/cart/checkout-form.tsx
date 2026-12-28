@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
+  couponPreviewAction,
   placeOrderAction,
   type CheckoutState,
 } from "@/app/(storefront)/checkout/actions";
@@ -25,6 +26,12 @@ export function CheckoutForm({
     placeOrderAction,
     {},
   );
+  const [code, setCode] = useState("");
+  const [applied, setApplied] = useState<{
+    code: string;
+    discount: number;
+  } | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
   const [key] = useState(() => crypto.randomUUID());
   const [utm] = useState<Record<string, string>>(() => {
     try {
@@ -35,6 +42,18 @@ export function CheckoutForm({
       return {};
     }
   });
+
+  async function applyCoupon() {
+    if (!quote) return;
+    const r = await couponPreviewAction(code, quote.subtotal);
+    if ("discount" in r) {
+      setApplied({ code: code.trim().toUpperCase(), discount: r.discount });
+      setCouponMsg("");
+    } else {
+      setApplied(null);
+      setCouponMsg(r.error);
+    }
+  }
 
   if (cart.length === 0)
     return (
@@ -89,6 +108,7 @@ export function CheckoutForm({
           )}
         </p>
         <input type="hidden" name="idempotency_key" value={key} />
+        <input type="hidden" name="coupon" value={applied?.code ?? ""} />
         <input type="hidden" name="cart" value={JSON.stringify(cart)} />
         {["utm_source", "utm_medium", "utm_campaign"].map((k) => (
           <input key={k} type="hidden" name={k} value={utm[k] ?? ""} />
@@ -170,7 +190,34 @@ export function CheckoutForm({
             </li>
           ))}
         </ul>
-        <Summary quote={quote} />
+        <div className="space-y-1">
+          <div className="flex gap-2">
+            <input
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value);
+                setApplied(null);
+              }}
+              placeholder="Discount code"
+              aria-label="Discount code"
+              className={input}
+            />
+            <button type="button" onClick={applyCoupon} className="btn">
+              Apply
+            </button>
+          </div>
+          {applied && (
+            <p className="text-xs text-green-600">
+              Code {applied.code} applied.
+            </p>
+          )}
+          {couponMsg && (
+            <p role="alert" className="text-xs text-red-600">
+              {couponMsg}
+            </p>
+          )}
+        </div>
+        <Summary quote={quote} discount={applied?.discount ?? 0} />
         <p className="text-xs text-neutral-600">
           Pay cash when your order arrives. We will call you to confirm before
           dispatch.
