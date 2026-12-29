@@ -4,6 +4,10 @@ import { normalizePkPhone } from "@/lib/phone";
 const clean = (max: number) => z.string().trim().max(max);
 
 export const signupSchema = z.object({
+  consent: z.literal("on", {
+    message:
+      "Please tick the box to confirm you accept the Terms and Privacy Policy.",
+  }),
   name: clean(100).min(2, "Please enter your full name."),
   email: z
     .string()

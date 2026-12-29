@@ -5,6 +5,10 @@ import { parseCart } from "@/modules/cart/cart";
 const clean = (max: number) => z.string().trim().max(max);
 
 export const checkoutSchema = z.object({
+  consent: z.literal("on", {
+    message:
+      "Please tick the box to confirm you accept the Terms and Privacy Policy.",
+  }),
   name: clean(100).min(2, "Please enter your full name."),
   phone: z.string().transform((v, ctx) => {
     const p = normalizePkPhone(v);

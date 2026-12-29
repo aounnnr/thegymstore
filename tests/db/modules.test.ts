@@ -182,3 +182,77 @@ describe("content pages and suppliers", () => {
     expect(p.rows[0].supplier_id).toBeNull();
   });
 });
+
+describe("privacy", () => {
+  const phone = "+923007654321";
+  let cid: string;
+  it("anonymises personal details but keeps the order amounts", async () => {
+    cid = (
+      await db.query<{ id: string }>(
+        "insert into public.customers (phone, name, notes) values ($1,'Sara','vip') returning id",
+        [phone],
+      )
+    ).rows[0].id;
+    await db.query(
+      `insert into public.orders (idempotency_key, customer_id, status, customer_name, customer_phone, city, address, landmark, notes, subtotal, shipping_fee_charged, total)
+       values ('anon-key-12345', $1, 'delivered', 'Sara Khan', $2, 'Lahore', 'House 9, Street 3', 'near park', 'call first', 1000, 200, 1200)`,
+      [cid, phone],
+    );
+    await db.query("select public.anonymize_customer($1)", [cid]);
+    const o = (
+      await db.query<Record<string, string>>(
+        "select customer_name, customer_phone, address, landmark, notes, total from public.orders where customer_id=$1",
+        [cid],
+      )
+    ).rows[0];
+    expect(o).toMatchObject({
+      customer_name: "Deleted customer",
+      address: "Deleted",
+      landmark: null,
+      notes: null,
+      total: "1200.00",
+    });
+    expect(o.customer_phone).not.toBe(phone);
+    const c = (
+      await db.query<Record<string, string | null>>(
+        "select name, notes, phone from public.customers where id=$1",
+        [cid],
+      )
+    ).rows[0];
+    expect(c.name).toBeNull();
+    expect(c.phone).not.toBe(phone);
+  });
+  it("refuses while an order is still in progress", async () => {
+    const id = (
+      await db.query<{ id: string }>(
+        "insert into public.customers (phone) values ('+923001112223') returning id",
+      )
+    ).rows[0].id;
+    await db.query(
+      `insert into public.orders (idempotency_key, customer_id, customer_name, customer_phone, city, address, subtotal, shipping_fee_charged, total)
+       values ('anon-key-67890', $1, 'Bilal', '+923001112223', 'Karachi', 'Flat 4, Block 2', 500, 0, 500)`,
+      [id],
+    );
+    await denied(db.query("select public.anonymize_customer($1)", [id]));
+  });
+  it("keeps deletion requests and business settings safe", async () => {
+    await denied(
+      as(db, "anon", null, () =>
+        db.query("select * from public.data_requests"),
+      ),
+    );
+    await denied(
+      as(db, "anon", null, () =>
+        db.query(
+          "insert into public.data_requests (kind,name,phone) values ('delete','A B','+923001234567')",
+        ),
+      ),
+    );
+    const r = await as(db, "anon", null, () =>
+      db.query<{ key: string }>(
+        "select key from public.public_settings where key like 'business_%'",
+      ),
+    );
+    expect(r.rows.length).toBe(5);
+  });
+});

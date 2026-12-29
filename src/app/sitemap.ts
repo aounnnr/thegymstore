@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
-import { getCategories, listAllSlugs } from "@/modules/storefront/queries";
+import {
+  getCategories,
+  getPages,
+  listAllSlugs,
+} from "@/modules/storefront/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -8,13 +12,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     /\/$/,
     "",
   );
-  const [products, categories] = await Promise.all([
+  const [products, categories, pages] = await Promise.all([
     listAllSlugs().catch(() => []),
     getCategories().catch(() => []),
+    getPages().catch(() => []),
   ]);
   return [
     { url: base, changeFrequency: "daily", priority: 1 },
     { url: `${base}/products`, changeFrequency: "daily", priority: 0.8 },
+    ...["contact", "privacy", "terms", "refund-policy", "cookies"].map((s) => ({
+      url: `${base}/${s}`,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
+    ...pages.map((pg) => ({
+      url: `${base}/pages/${pg.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.3,
+    })),
     ...categories.map((c) => ({
       url: `${base}/products?category=${c.slug}`,
       changeFrequency: "weekly" as const,

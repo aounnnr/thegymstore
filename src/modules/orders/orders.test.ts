@@ -3,6 +3,7 @@ import { checkoutSchema, orderErrorMessage, trackSchema } from "./schemas";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const base = {
+  consent: "on",
   name: "Ali Khan",
   phone: "0300-1234567",
   city: "Lahore",
@@ -20,7 +21,10 @@ describe("checkoutSchema", () => {
   });
   it("gives readable errors", () => {
     const msg = (o: object) => {
-      const r = checkoutSchema.safeParse({ ...base, ...o });
+      const r = checkoutSchema.safeParse({
+        ...base,
+        ...o,
+      });
       return r.success ? null : r.error.issues[0].message;
     };
     expect(msg({ phone: "123" })).toMatch(/valid Pakistani/);
@@ -48,5 +52,15 @@ describe("trackSchema and error messages", () => {
     expect(orderErrorMessage("connection refused at 10.0.0.1")).toBe(
       "We could not place your order. Please try again.",
     );
+  });
+});
+
+describe("checkout consent", () => {
+  it("is required and is never pre-accepted", () => {
+    const { consent: _c, ...rest } = base;
+    void _c;
+    const r = checkoutSchema.safeParse(rest);
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0].message).toMatch(/tick the box/);
   });
 });

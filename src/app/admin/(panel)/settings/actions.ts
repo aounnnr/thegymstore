@@ -17,6 +17,11 @@ export async function saveSettingsAction(
     store_name: fd.get("store_name"),
     shipping_fee_enabled: fd.get("shipping_fee_enabled") === "on",
     shipping_fee_amount: fd.get("shipping_fee_amount"),
+    business_name: fd.get("business_name") ?? "",
+    business_address: fd.get("business_address") ?? "",
+    business_phone: fd.get("business_phone") ?? "",
+    business_email: fd.get("business_email") ?? "",
+    business_hours: fd.get("business_hours") ?? "",
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const rows = Object.entries(parsed.data).map(([key, value]) => ({

@@ -8,6 +8,8 @@ import {
   type CheckoutState,
 } from "@/app/(storefront)/checkout/actions";
 import { Summary, useQuote } from "./cart-view";
+import { ProgressButton } from "@/components/fx/progress-button";
+import { attributionAllowed } from "@/modules/consent/consent";
 import { UTM_KEY } from "./utm-capture";
 
 const input = "w-full rounded border border-neutral-300 px-3 py-2";
@@ -22,7 +24,7 @@ export function CheckoutForm({
   signedIn: boolean;
 }) {
   const { cart, quote, failed, loading } = useQuote();
-  const [state, action, pending] = useActionState<CheckoutState, FormData>(
+  const [state, action] = useActionState<CheckoutState, FormData>(
     placeOrderAction,
     {},
   );
@@ -35,7 +37,7 @@ export function CheckoutForm({
   const [key] = useState(() => crypto.randomUUID());
   const [utm] = useState<Record<string, string>>(() => {
     try {
-      return typeof window === "undefined"
+      return typeof window === "undefined" || !attributionAllowed()
         ? {}
         : JSON.parse(window.localStorage.getItem(UTM_KEY) ?? "{}");
     } catch {
@@ -219,6 +221,7 @@ export function CheckoutForm({
         </div>
         <Summary quote={quote} discount={applied?.discount ?? 0} />
         <p className="text-xs text-neutral-600">
+          The total above includes shipping, with no other charges added by us.
           Pay cash when your order arrives. We will call you to confirm before
           dispatch.
         </p>
@@ -227,9 +230,29 @@ export function CheckoutForm({
             {state.error}
           </p>
         )}
-        <button type="submit" disabled={pending} className="w-full btn">
-          {pending ? "Placing order…" : "Place order"}
-        </button>
+        <label className="flex items-start gap-2 text-xs">
+          <input
+            type="checkbox"
+            name="consent"
+            required
+            className="mt-0.5 h-4 w-4"
+          />
+          <span>
+            I am 18 or older (or ordering with a parent or guardian&apos;s
+            permission) and I accept the{" "}
+            <Link href="/terms" className="underline">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline">
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
+        <ProgressButton pendingLabel="Placing order…" className="w-full btn">
+          Place order
+        </ProgressButton>
       </aside>
     </form>
   );

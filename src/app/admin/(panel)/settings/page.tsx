@@ -51,6 +51,33 @@ export default async function SettingsPage() {
         <p className="text-xs opacity-70">
           Shown to customers as a separate line and added to the total.
         </p>
+        <h2 className="pt-2 font-semibold">Business details</h2>
+        <p className="text-xs opacity-70">
+          Shown on the Contact page and footer, and used in the legal pages.
+          Leave a field empty to hide it. Use only real, working details.
+        </p>
+        {(
+          [
+            ["business_name", "Legal / trading name", s.business.name],
+            ["business_address", "Business address", s.business.address],
+            [
+              "business_phone",
+              "Phone (customers can call this)",
+              s.business.phone,
+            ],
+            ["business_email", "Contact email", s.business.email],
+            [
+              "business_hours",
+              "Hours (for example Mon-Sat 10am-7pm)",
+              s.business.hours,
+            ],
+          ] as const
+        ).map(([name, label, value]) => (
+          <label key={name} className="flex flex-col text-xs">
+            {label}
+            <input name={name} defaultValue={value} className={input} />
+          </label>
+        ))}
       </ActionForm>
 
       <div className="max-w-xl space-y-2 rounded border p-4 text-sm">

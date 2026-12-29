@@ -37,6 +37,13 @@ export interface StoreSettings {
   shipping_fee_enabled: boolean;
   shipping_fee_amount: number;
   announcement: string;
+  business: {
+    name: string;
+    address: string;
+    phone: string;
+    email: string;
+    hours: string;
+  };
 }
 
 export async function getSettings(): Promise<StoreSettings> {
@@ -57,8 +64,17 @@ export async function getSettings(): Promise<StoreSettings> {
       typeof m.get("announcement_text") === "string"
         ? (m.get("announcement_text") as string).trim()
         : "",
+    business: {
+      name: str(m.get("business_name")),
+      address: str(m.get("business_address")),
+      phone: str(m.get("business_phone")),
+      email: str(m.get("business_email")),
+      hours: str(m.get("business_hours")),
+    },
   };
 }
+
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 export interface StorePage {
   slug: string;
@@ -182,7 +198,13 @@ async function attachImages(
 }
 
 export async function listProducts(
-  opts: { categoryId?: string; q?: string; sort?: string; limit?: number } = {},
+  opts: {
+    categoryId?: string;
+    q?: string;
+    sort?: string;
+    limit?: number;
+    slugs?: string[];
+  } = {},
 ): Promise<StoreProduct[]> {
   let q = publicClient()
     .from("storefront_products")
@@ -190,6 +212,7 @@ export async function listProducts(
       "id,title,slug,description,category_id,tags,seo_title,meta_description,published_at,price_from",
     );
   if (opts.categoryId) q = q.eq("category_id", opts.categoryId);
+  if (opts.slugs) q = q.in("slug", opts.slugs);
   if (opts.q) q = q.ilike("title", `%${opts.q.replace(/[%_,()]/g, "")}%`);
   if (opts.sort === "price_asc")
     q = q.order("price_from", { ascending: true, nullsFirst: false });

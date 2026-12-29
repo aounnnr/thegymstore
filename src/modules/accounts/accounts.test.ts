@@ -38,6 +38,7 @@ describe("account schemas", () => {
   it("signup normalises email and enforces password rules", () => {
     expect(
       signupSchema.parse({
+        consent: "on",
         name: "Ali Khan",
         email: " ALI@Example.COM ",
         password: "longenough1",
@@ -45,6 +46,7 @@ describe("account schemas", () => {
     ).toBe("ali@example.com");
     expect(
       signupSchema.safeParse({
+        consent: "on",
         name: "A",
         email: "a@b.co",
         password: "longenough1",
@@ -52,6 +54,7 @@ describe("account schemas", () => {
     ).toBe(false);
     expect(
       signupSchema.safeParse({
+        consent: "on",
         name: "Ali Khan",
         email: "nope",
         password: "longenough1",
@@ -59,6 +62,7 @@ describe("account schemas", () => {
     ).toBe(false);
     expect(
       signupSchema.safeParse({
+        consent: "on",
         name: "Ali Khan",
         email: "a@b.co",
         password: "short",
@@ -66,6 +70,7 @@ describe("account schemas", () => {
     ).toBe(false);
     expect(
       signupSchema.safeParse({
+        consent: "on",
         name: "Ali Khan",
         email: "a@b.co",
         password: "x".repeat(73),

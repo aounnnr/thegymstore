@@ -36,6 +36,26 @@ export function LoginForm({ next }: { next: string }) {
           className={input}
         />
       </label>
+      <label className="flex items-start gap-2 text-xs">
+        <input
+          type="checkbox"
+          name="consent"
+          required
+          className="mt-0.5 h-4 w-4"
+        />
+        <span>
+          I am 18 or older (or have a parent or guardian&apos;s permission) and
+          I accept the{" "}
+          <Link href="/terms" className="underline">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline">
+            Privacy Policy
+          </Link>
+          .
+        </span>
+      </label>
       {state.error && (
         <p role="alert" className="text-sm text-red-600">
           {state.error}

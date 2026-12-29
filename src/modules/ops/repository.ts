@@ -423,3 +423,57 @@ export async function analyticsData(range: Range, now = new Date()) {
   }
   return analyze(orders, lines);
 }
+
+// ------------------------------------------------------------ privacy requests
+export interface DataRequestRow {
+  id: string;
+  kind: "delete" | "export";
+  name: string;
+  phone: string;
+  email: string | null;
+  note: string | null;
+  status: "open" | "done" | "rejected";
+  created_at: string;
+}
+export async function createDataRequest(v: {
+  kind: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  note: string | null;
+}) {
+  ok((await db().from("data_requests").insert(v)).error);
+}
+export async function listDataRequests(): Promise<DataRequestRow[]> {
+  const { data, error } = await db()
+    .from("data_requests")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) fail("Could not load requests.", error);
+  return (data ?? []) as DataRequestRow[];
+}
+export async function setDataRequestStatus(id: string, status: string) {
+  ok((await db().from("data_requests").update({ status }).eq("id", id)).error);
+}
+/** Anonymises the customer with this phone and deletes their sign-in account if one exists. */
+export async function erasePerson(phone: string, email: string | null) {
+  const { data, error } = await db()
+    .from("customers")
+    .select("id")
+    .eq("phone", phone)
+    .maybeSingle();
+  if (error) fail("Could not look up the customer.", error);
+  if (data) {
+    const r = await db().rpc("anonymize_customer", { p_customer_id: data.id });
+    ok(r.error);
+  }
+  if (email) {
+    const list = await db().auth.admin.listUsers({ page: 1, perPage: 1000 });
+    const u = list.data?.users.find(
+      (x) => x.email?.toLowerCase() === email.toLowerCase(),
+    );
+    if (u) ok((await db().auth.admin.deleteUser(u.id)).error);
+  }
+  return { customerFound: Boolean(data) };
+}

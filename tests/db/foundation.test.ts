@@ -80,6 +80,11 @@ describe("public_settings view", () => {
     );
     expect(r.rows.map((x) => x.key)).toEqual([
       "announcement_text",
+      "business_address",
+      "business_email",
+      "business_hours",
+      "business_name",
+      "business_phone",
       "currency",
       "shipping_fee_amount",
       "shipping_fee_enabled",

@@ -217,7 +217,7 @@ body {
   --color-surface-container-high: #1c1b1b;
   --color-surface-container-highest: #262525;
   --color-on-surface-variant: #b8b8b8;
-  --color-outline: #474746;
+  --color-outline: #7a7a79;
   --color-outline-variant: #313030;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
@@ -523,4 +523,342 @@ body {
   border: 1px solid var(--a-line);
   border-radius: 12px;
   padding: 1.25rem;
+}
+
+/* ===== Polish layer: 8-point grid, glass, ambient light, interactions ===== */
+:root {
+  --g1: 8px;
+  --g2: 16px;
+  --g3: 24px;
+  --g4: 32px;
+  --g6: 48px;
+  --g8: 64px;
+  --g12: 96px;
+  --g16: 128px;
+}
+
+/* Layered glass: tinted fill, blur, inner highlight and two shadows */
+.glass {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, #ffffff 9%, transparent),
+    color-mix(in srgb, #ffffff 3%, transparent)
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid color-mix(in srgb, #ffffff 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 16px 32px -8px rgb(0 0 0 / 0.5);
+}
+.glass-strong {
+  background: color-mix(
+    in srgb,
+    var(--color-surface, #080808) 72%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid color-mix(in srgb, #ffffff 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent),
+    0 24px 48px -12px rgb(0 0 0 / 0.7);
+}
+
+/* Ambient light: slow-drifting soft red glows behind content */
+.ambient {
+  position: relative;
+  isolation: isolate;
+}
+.ambient::before,
+.ambient::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0.35;
+}
+.ambient::before {
+  width: 480px;
+  height: 480px;
+  top: -160px;
+  left: -120px;
+  background: radial-gradient(circle, #e31837, transparent 70%);
+  animation: ambientDrift 18s ease-in-out infinite alternate;
+}
+.ambient::after {
+  width: 360px;
+  height: 360px;
+  bottom: -120px;
+  right: -80px;
+  background: radial-gradient(circle, #ff5a4d, transparent 70%);
+  opacity: 0.2;
+  animation: ambientDrift 24s ease-in-out infinite alternate-reverse;
+}
+@keyframes ambientDrift {
+  to {
+    transform: translate(48px, 32px) scale(1.1);
+  }
+}
+
+/* 01 Toggle squash */
+.fx-toggle {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #3a3a3a;
+  transition: background 0.2s;
+}
+.fx-toggle[data-on="true"] {
+  background: #e31837;
+}
+.fx-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.fx-toggle:disabled {
+  opacity: 0.5;
+}
+.fx-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.15s;
+}
+.fx-toggle[data-on="true"] .fx-toggle-knob {
+  transform: translateX(24px);
+}
+.fx-toggle:active .fx-toggle-knob {
+  width: 26px;
+}
+.fx-toggle[data-on="true"]:active .fx-toggle-knob {
+  transform: translateX(16px);
+}
+
+/* 02 Hold to confirm */
+.fx-hold {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid #b3261e;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  color: #fff;
+  background: transparent;
+  user-select: none;
+  touch-action: none;
+}
+.fx-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: #b3261e;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+.fx-hold[data-holding="true"] .fx-hold-fill {
+  transform: scaleX(1);
+  transition: transform var(--hold-ms, 1s) linear;
+}
+.fx-hold:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* 03 Magnetic */
+.fx-magnetic {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* 04 Tab pill glide */
+.fx-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 9999px;
+  background: #e31837;
+  transition:
+    left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 05 Skeleton handoff */
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #fff 6%, transparent) 25%,
+    color-mix(in srgb, #fff 14%, transparent) 50%,
+    color-mix(in srgb, #fff 6%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.content-in {
+  animation: contentIn 0.4s ease-out both;
+}
+@keyframes contentIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 06 Button to progress */
+.fx-progress {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  transition:
+    transform 0.15s,
+    opacity 0.2s;
+}
+.fx-progress-bar {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #000 35%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+.fx-progress[data-pending="true"] {
+  cursor: progress;
+}
+.fx-progress[data-pending="true"] .fx-progress-bar {
+  opacity: 1;
+  animation: progressRun 1.6s ease-out forwards;
+}
+@keyframes progressRun {
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/* 07 Origin-aware menu: grows from the button that opened it */
+.fx-menu {
+  transform-origin: top right;
+  animation: menuIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* 08 Search expand */
+.fx-search {
+  overflow: hidden;
+  width: 40px;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fx-search[data-open="true"] {
+  width: min(320px, 52vw);
+}
+
+/* 09 Velocity tilt */
+.fx-tilt {
+  transition: transform 0.2s ease-out;
+  will-change: transform;
+}
+
+/* 10 Liquid heart */
+.fx-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  color: #fff;
+  background: color-mix(in srgb, #000 50%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.fx-heart:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.fx-heart-fill {
+  fill: #e31837;
+  transform: translateY(100%);
+  transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.fx-heart[data-saved="true"] .fx-heart-fill {
+  transform: translateY(0);
+}
+.fx-heart[data-saved="true"] svg {
+  animation: heartPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes heartPop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+/* Keyboard users: skip link and visible focus */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 100;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+}
+.skip-link:focus {
+  top: 8px;
+}
+:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient::before,
+  .ambient::after,
+  .skeleton,
+  .content-in,
+  .fx-menu,
+  .fx-heart[data-saved="true"] svg {
+    animation: none !important;
+  }
+  .fx-toggle-knob,
+  .fx-pill,
+  .fx-search,
+  .fx-tilt,
+  .fx-magnetic,
+  .fx-heart-fill {
+    transition: none !important;
+  }
+}
+
+/* Contrast: red used as TEXT on dark backgrounds needs a lighter shade (AA 4.5:1). Fills keep the brand red. */
+.store .text-primary,
+.store .hover\:text-primary:hover,
+.admin .text-primary,
+.admin .hover\:text-primary:hover {
+  color: #ff5c6c;
+}
+.store .bg-primary .text-primary,
+.store .bg-primary.text-primary {
+  color: inherit;
 }
