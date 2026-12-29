@@ -77,6 +77,23 @@ export const reviewSchema = z.object({
   body: text(1000).min(5, "Please write at least a few words."),
 });
 
+export const dataRequestSchema = z.object({
+  kind: z.enum(["delete", "export"]),
+  name: text(100).min(2, "Please enter your name."),
+  phone: z.string(),
+  email: z.preprocess(
+    blankToNull,
+    z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(254)
+      .email("Enter a valid email.")
+      .nullable(),
+  ),
+  note: optionalText(500),
+});
+
 export const customerNotesSchema = z.object({ notes: optionalText(2000) });
 
 /** First readable validation message. */
@@ -87,6 +104,8 @@ export function firstIssue(e: z.ZodError): string {
 export function opsErrorMessage(message: string): string {
   if (message.includes("duplicate") || message.includes("unique"))
     return "That name, code or slug is already in use.";
+  if (message.includes("active_orders"))
+    return "This customer still has an order in progress. Finish or cancel it first.";
   if (message.includes("review_exists"))
     return "You have already reviewed this product for that order.";
   if (message.includes("review_not_allowed"))

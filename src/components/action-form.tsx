@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useRef, type ReactNode } from "react";
+import { HoldButton } from "@/components/fx/hold-button";
+import { ProgressButton } from "@/components/fx/progress-button";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -20,23 +22,24 @@ export function ActionForm({
   danger?: boolean;
   confirm?: string;
 }) {
-  const [state, run, pending] = useActionState(action, {} as FormState);
+  const [state, run] = useActionState(action, {} as FormState);
+  const ref = useRef<HTMLFormElement>(null);
   return (
-    <form
-      action={run}
-      className={className}
-      onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
-      }}
-    >
+    <form ref={ref} action={run} className={className}>
       {children}
-      <button
-        type="submit"
-        disabled={pending}
-        className={`rounded px-3 py-1.5 text-sm text-white disabled:opacity-60 ${danger ? "bg-red-600" : "bg-black"}`}
-      >
-        {pending ? "Saving…" : submitLabel}
-      </button>
+      {confirm ? (
+        <HoldButton onConfirm={() => ref.current?.requestSubmit()}>
+          Hold to {submitLabel.toLowerCase()}
+        </HoldButton>
+      ) : (
+        <ProgressButton
+          pendingLabel="Saving…"
+          className={`px-3 py-1.5 text-sm text-white disabled:opacity-60 ${danger ? "bg-red-600" : "bg-black"}`}
+        >
+          {submitLabel}
+        </ProgressButton>
+      )}
+      {confirm && <p className="mt-1 text-xs opacity-70">{confirm}</p>}
       {state.error && (
         <p role="alert" className="mt-1 text-sm text-red-600">
           {state.error}

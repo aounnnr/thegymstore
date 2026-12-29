@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Magnetic } from "@/components/fx/magnetic";
 import { Icon } from "@/components/store/icon";
 import { publicImageUrl } from "@/modules/catalog/public-urls";
 import {
@@ -63,14 +64,14 @@ function SectionHead({
 
 const WHY = [
   [
-    "verified",
-    "Quality Fitness Products",
-    "Gym and training gear chosen for everyday use.",
+    "fitness_center",
+    "Everyday Training Gear",
+    "Gym and conditioning gear for home workouts and the gym.",
   ],
   [
     "payments",
     "Cash on Delivery",
-    "Pay at your doorstep with zero upfront risk.",
+    "Pay in cash when your order arrives. Nothing is charged online.",
   ],
   [
     "local_shipping",
@@ -128,7 +129,7 @@ export default async function Home() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <section className="relative overflow-hidden border-b border-outline-variant bg-surface">
+      <section className="ambient relative -mt-16 flex min-h-[calc(100svh-4rem)] items-center overflow-hidden border-b border-outline-variant bg-surface pt-16 sm:-mt-20 sm:min-h-[calc(100svh-5rem)] sm:pt-20">
         <div className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -139,7 +140,7 @@ export default async function Home() {
           <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-surface/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/40" />
         </div>
-        <div className="relative mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section lg:py-28">
+        <div className="relative mx-auto w-full max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section lg:py-28">
           <div className="flex max-w-2xl flex-col gap-gutter-lg">
             <h1 className="animate-hero-2 text-balance font-display text-display-xl-mobile uppercase tracking-tight text-on-surface sm:text-display-lg md:text-display-xl">
               BUILT FOR YOUR NEXT LEVEL.
@@ -148,16 +149,19 @@ export default async function Home() {
               Nationwide Delivery &amp; COD Across Pakistan
             </p>
             <p className="animate-hero-3 max-w-prose text-pretty font-body text-body-lg text-on-surface-variant">
-              Premium Fitness Gear. Better Performance. Stronger You.
+              Strength and conditioning gear for your home gym and your
+              training.
             </p>
             <div className="animate-hero-4 flex flex-wrap items-center gap-gutter-md pt-2">
-              <Link href="/products" className={btnPrimary}>
-                SHOP NOW
-                <Icon name="arrow_forward" size={18} />
-              </Link>
+              <Magnetic>
+                <Link href="/products" className={btnPrimary}>
+                  SHOP NOW
+                  <Icon name="arrow_forward" size={18} />
+                </Link>
+              </Magnetic>
               <Link
                 href="/#categories"
-                className="inline-flex items-center justify-center gap-2 rounded border border-outline bg-surface-container/90 px-7 py-3.5 font-label text-label-lg uppercase tracking-wider text-on-surface transition-transform duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-container-high active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex items-center justify-center gap-2 glass rounded px-7 py-3.5 font-label text-label-lg uppercase tracking-wider text-on-surface transition-transform duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-container-high active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 EXPLORE COLLECTION
               </Link>
@@ -173,7 +177,7 @@ export default async function Home() {
         >
           <SectionHead
             title="Shop by Category"
-            sub="Training equipment built for commercial gyms and home setups."
+            sub="Training equipment for home gyms and studios."
             right={
               <Link
                 href="/products"
@@ -304,7 +308,7 @@ export default async function Home() {
         <div className="mx-auto max-w-7xl px-gutter-md py-section-sm sm:px-gutter-lg sm:py-section">
           <SectionHead
             title="Why Train With Us"
-            sub="Built for reliability from our warehouse to your workout floor."
+            sub="What to expect when you order from us."
           />
           <div className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-5">
             {WHY.map(([icon, title, text]) => (

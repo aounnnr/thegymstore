@@ -116,3 +116,12 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 - **Reviews**: only customers with a _delivered_ order containing the product (order number + phone) can submit; one per order and product; hidden until the owner approves; first name only; product rich result only when real approved reviews exist. No invented reviews.
 - **Content Management**: announcement bar and info pages (`/pages/slug`) written by the owner; nothing pre-filled, so no return/shipping policy is claimed until written.
 - **Analytics & Reports**: confirmation rate, delivery success, average order value, repeat customers, cities, traffic sources, products, coupon use — all from real orders.
+
+## Polish, compliance and trust pass (migration `0007_privacy_and_business.sql`)
+
+- **Campaign (utm) attribution is opt-in**: nothing is saved until the visitor accepts; "Essential only" and "Accept all" look identical. Declining deletes any saved tags.
+- **Consent box** (terms, privacy, age 18+/guardian) is required and never pre-ticked at checkout and sign-up; enforced in the server schemas.
+- **Refund policy is never invented**: the page shows the owner's text from Content Management, or says it is not published yet.
+- **Data deletion** anonymises instead of deleting order rows (amounts and items are kept for accounting); blocked while an order is active; also deletes the Supabase sign-in account. Identity is confirmed by phone call, consistent with order verification.
+- **Saved items (heart)** live in the browser only; nothing is sent to the server until the visitor opens the page.
+- **Copy**: unsupported claims ("premium", "commercial gyms", "our warehouse", "zero risk") removed. See `docs/COMPLIANCE.md`.

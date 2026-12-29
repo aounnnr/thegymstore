@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CartLink } from "@/modules/cart/cart-link";
 import { Icon } from "./icon";
 
@@ -11,7 +11,7 @@ const LINKS = [
   { href: "/products", label: "Shop" },
   { href: "/#categories", label: "Categories" },
   { href: "/#why-us", label: "About Us" },
-  { href: "#footer", label: "Contact" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Brand({ className = "" }: { className?: string }) {
@@ -31,8 +31,9 @@ export function SiteHeader() {
   const path = usePathname();
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-outline-variant glass-strong !border-x-0 !border-t-0">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-gutter-md px-gutter-md sm:h-20 sm:px-gutter-lg">
         <Link
           href="/"
@@ -56,15 +57,43 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            aria-label="Search products"
-            aria-expanded={search}
-            onClick={() => setSearch((s) => !s)}
-            className={iconBtn}
+          <form
+            action="/products"
+            role="search"
+            data-open={search}
+            className="fx-search relative flex h-10 items-center rounded-full border border-outline-variant bg-surface-container"
           >
-            <Icon name="search" />
-          </button>
+            <button
+              type={search ? "submit" : "button"}
+              aria-label={search ? "Search" : "Open search"}
+              aria-expanded={search}
+              onClick={(e) => {
+                if (!search) {
+                  e.preventDefault();
+                  setSearch(true);
+                  setTimeout(() => inputRef.current?.focus(), 50);
+                }
+              }}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Icon name="search" />
+            </button>
+            <input
+              ref={inputRef}
+              name="q"
+              type="search"
+              tabIndex={search ? 0 : -1}
+              aria-label="Search products"
+              placeholder="Search gear…"
+              onBlur={(e) => {
+                if (!e.target.value) setSearch(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setSearch(false);
+              }}
+              className="min-w-0 flex-1 bg-transparent pr-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+            />
+          </form>
           <Link
             href="/account"
             aria-label="My Account"
@@ -84,42 +113,15 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
-      {search && (
-        <div className="border-t border-outline-variant bg-surface-container">
-          <form
-            action="/products"
-            className="mx-auto flex max-w-3xl items-center gap-gutter-sm px-gutter-md py-gutter-md"
-          >
-            <div className="relative flex flex-1 items-center">
-              <Icon
-                name="search"
-                className="absolute left-3.5 text-on-surface-variant"
-              />
-              <input
-                name="q"
-                type="search"
-                autoFocus
-                aria-label="Search products"
-                placeholder="Search dumbbells, barbells, lifting belts, shakers..."
-                className="w-full rounded border border-outline-variant bg-surface py-2.5 pl-11 pr-4 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary"
-              />
-            </div>
-            <button
-              type="button"
-              aria-label="Close search"
-              onClick={() => setSearch(false)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded border border-outline-variant bg-surface-container-high text-on-surface-variant hover:text-on-surface"
-            >
-              <Icon name="close" />
-            </button>
-          </form>
-        </div>
-      )}
       {menu && (
-        <div className="border-t border-outline-variant bg-surface-container px-gutter-md py-gutter-md lg:hidden">
-          <nav className="flex flex-col gap-3">
+        <div
+          className="fx-menu glass-strong absolute right-3 top-[68px] z-50 w-64 rounded-lg p-4 lg:hidden"
+          onKeyDown={(e) => e.key === "Escape" && setMenu(false)}
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col">
             {[
               ...LINKS,
+              { href: "/wishlist", label: "Saved items" },
               { href: "/account", label: "Account" },
               { href: "/track", label: "Track Order" },
             ].map((l) => (
@@ -127,11 +129,18 @@ export function SiteHeader() {
                 key={l.label}
                 href={l.href}
                 onClick={() => setMenu(false)}
-                className="py-1.5 font-label text-label-lg text-on-surface-variant hover:text-on-surface"
+                className="rounded px-2 py-2.5 font-label text-label-lg text-on-surface-variant hover:bg-white/5 hover:text-on-surface"
               >
                 {l.label}
               </Link>
             ))}
+            <Link
+              href="/products"
+              onClick={() => setMenu(false)}
+              className="mt-2 rounded bg-primary px-4 py-3 text-center font-label text-label-lg uppercase tracking-wider text-on-primary"
+            >
+              Shop now
+            </Link>
           </nav>
         </div>
       )}

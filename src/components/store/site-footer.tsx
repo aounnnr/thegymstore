@@ -6,10 +6,12 @@ const link = "transition-colors hover:text-on-surface";
 export function SiteFooter({
   categories,
   pages = [],
+  business,
   shippingNote,
 }: {
   categories: { id: string; name: string; slug: string }[];
   pages?: { slug: string; title: string }[];
+  business?: { name: string; address: string; phone: string; email: string };
   shippingNote: string;
 }) {
   return (
@@ -22,7 +24,7 @@ export function SiteFooter({
           <div className="flex flex-col gap-4">
             <Brand />
             <p className="max-w-xs font-body text-body-sm text-on-surface-variant">
-              Premium fitness gear, strength equipment and training essentials,
+              Fitness gear, strength equipment and training essentials,
               delivered across Pakistan.
             </p>
           </div>
@@ -65,6 +67,16 @@ export function SiteFooter({
                   Your Cart
                 </Link>
               </li>
+              <li>
+                <Link href="/contact" className={link}>
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/wishlist" className={link}>
+                  Saved Items
+                </Link>
+              </li>
               {pages.map((p) => (
                 <li key={p.slug}>
                   <Link href={`/pages/${p.slug}`} className={link}>
@@ -82,6 +94,15 @@ export function SiteFooter({
               {shippingNote} Cash on delivery. We confirm every order by phone
               before dispatch.
             </p>
+            {business &&
+              (business.phone || business.email || business.address) && (
+                <address className="font-body text-body-sm not-italic text-on-surface-variant">
+                  {business.name && <div>{business.name}</div>}
+                  {business.address && <div>{business.address}</div>}
+                  {business.phone && <div>{business.phone}</div>}
+                  {business.email && <div>{business.email}</div>}
+                </address>
+              )}
           </div>
         </div>
         <div className="flex flex-col items-center justify-between gap-4 pt-6 sm:flex-row">
@@ -89,9 +110,26 @@ export function SiteFooter({
             © {new Date().getFullYear()} THE GYM STORE Pakistan. All rights
             reserved.
           </p>
-          <span className="rounded-sm border border-outline-variant bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface">
-            Cash on Delivery
-          </span>
+          <nav
+            aria-label="Legal"
+            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-body text-body-sm text-on-surface-variant"
+          >
+            <Link href="/privacy" className={link}>
+              Privacy
+            </Link>
+            <Link href="/terms" className={link}>
+              Terms
+            </Link>
+            <Link href="/refund-policy" className={link}>
+              Refunds
+            </Link>
+            <Link href="/cookies" className={link}>
+              Cookie settings
+            </Link>
+            <span className="rounded-sm border border-outline-variant bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface">
+              Cash on Delivery
+            </span>
+          </nav>
         </div>
       </div>
     </footer>

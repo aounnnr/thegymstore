@@ -31,3 +31,27 @@ describe("settingsSchema", () => {
     ).toBe(false);
   });
 });
+
+describe("business details", () => {
+  const base = {
+    store_name: "X",
+    shipping_fee_enabled: false,
+    shipping_fee_amount: 0,
+  };
+  it("are optional but validated", () => {
+    expect(settingsSchema.safeParse(base).success).toBe(true);
+    expect(
+      settingsSchema.safeParse({ ...base, business_email: "nope" }).success,
+    ).toBe(false);
+    expect(
+      settingsSchema.safeParse({ ...base, business_phone: "abc" }).success,
+    ).toBe(false);
+    expect(
+      settingsSchema.safeParse({
+        ...base,
+        business_email: "a@b.pk",
+        business_phone: "+92 300 1234567",
+      }).success,
+    ).toBe(true);
+  });
+});
