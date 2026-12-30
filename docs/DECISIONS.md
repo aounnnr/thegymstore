@@ -162,3 +162,10 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 
 - Login and signup pages lead with a "Continue with Google" / "Sign up with Google" button (with the Google logo). Email and password sit below it, collapsed under "Or log in/sign up with email".
 - When Google login is not enabled (`NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` not `true`), the email form is shown open as before. Google must be set up in Supabase first.
+
+## Review form only for buyers
+
+- The review form is shown only to a signed-in customer who has a delivered order, placed while signed in, that contains the product and who has not reviewed it yet. Everyone else only reads reviews.
+- Logged-out visitors see a "Log in to write a review" line; signed-in non-buyers see nothing; people who already reviewed see a thank-you.
+- The server action repeats the check (`src/modules/reviews/eligibility.ts`), then calls `submit_review` with the order's own number and phone taken from the database. No typed-in order number or phone. Guest orders are never matched to accounts by phone, so a guest buyer must have ordered while logged in to review.
+- Reviews still wait for admin approval.

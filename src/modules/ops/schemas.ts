@@ -65,6 +65,13 @@ export const pageSchema = z.object({
   sort_order: z.coerce.number().int().min(0).max(1000).default(0),
 });
 
+/** The review form: the buyer is identified by their signed-in account, not by typed-in details. */
+export const reviewFormSchema = z.object({
+  product_id: z.string().uuid(),
+  rating: z.coerce.number().int().min(1).max(5),
+  body: text(1000).min(5, "Please write at least a few words."),
+});
+
 export const reviewSchema = z.object({
   product_id: z.string().uuid(),
   order_number: z

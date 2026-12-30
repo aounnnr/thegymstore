@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
@@ -7,6 +8,8 @@ import {
 } from "@/modules/storefront/queries";
 import { deliveryWindow } from "@/modules/cart/delivery";
 import { ProductGallery } from "@/components/store/product-gallery";
+import { getCustomer } from "@/lib/customer";
+import { reviewAccess } from "@/modules/reviews/eligibility";
 import { ReviewForm } from "./review-form";
 import { formatPkr } from "@/modules/catalog/helpers";
 import { AddToCart } from "@/modules/cart/add-to-cart";
@@ -68,6 +71,10 @@ export default async function ProductPage({ params }: Props) {
       )
     : null;
   const reviews = await getReviews(product.id).catch(() => []);
+  const customer = await getCustomer();
+  const access = await reviewAccess(customer?.id ?? null, product.id).catch(
+    () => ({ state: "not_buyer" }) as const,
+  );
   const avg = reviews.length
     ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length
     : 0;
@@ -234,11 +241,24 @@ export default async function ProductPage({ params }: Props) {
             <p className="whitespace-pre-line">{r.body}</p>
           </div>
         ))}
-        <p className="text-sm text-neutral-600">
-          Anyone can read reviews. Only customers who bought and received this
-          product can write one.
-        </p>
-        <ReviewForm productId={product.id} />
+        {access.state === "can_review" && <ReviewForm productId={product.id} />}
+        {access.state === "reviewed" && (
+          <p className="text-sm text-neutral-600">
+            Thanks, you have already reviewed this product.
+          </p>
+        )}
+        {access.state === "guest" && (
+          <p className="text-sm text-neutral-600">
+            Bought this with an account?{" "}
+            <Link
+              href={`/account/login?next=${encodeURIComponent(`/products/${product.slug}`)}`}
+              className="underline"
+            >
+              Log in
+            </Link>{" "}
+            to write a review.
+          </p>
+        )}
       </section>
     </main>
   );

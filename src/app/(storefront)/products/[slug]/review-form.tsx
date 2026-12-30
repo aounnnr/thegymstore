@@ -12,32 +12,16 @@ export function ReviewForm({ productId }: { productId: string }) {
     {},
   );
   return (
-    <details className="rounded-xl bg-[var(--soft)] p-4">
+    <details open className="rounded-xl bg-[var(--soft)] p-4">
       <summary className="cursor-pointer text-sm font-semibold">
-        Bought this? Verify your purchase to write a review
+        You bought this: write a review
       </summary>
       <form action={action} className="mt-3 space-y-3">
         <input type="hidden" name="product_id" value={productId} />
         <p className="text-xs text-neutral-600">
-          Only customers with a delivered order that includes this product can
-          review it. Enter your order number and the phone number you ordered
-          with. Reviews appear after we approve them.
+          You bought this product, so you can review it. Reviews appear after we
+          approve them.
         </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            name="order_number"
-            placeholder="Order number (GS-1001)"
-            required
-            className={input}
-          />
-          <input
-            name="phone"
-            type="tel"
-            placeholder="Phone number"
-            required
-            className={input}
-          />
-        </div>
         <label className="block text-sm">
           Rating
           <select name="rating" defaultValue="5" className={input}>
