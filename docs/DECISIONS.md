@@ -152,3 +152,8 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 | Time zone change                | All dates rendered in Asia/Karachi explicitly                                    |
 | Arabic / Persian digits         | Converted to Latin digits in phone input; layout stays LTR English               |
 | Two phones                      | Logout signs out this device only                                                |
+
+## Google first, email second
+
+- Login and signup pages lead with a "Continue with Google" / "Sign up with Google" button (with the Google logo). Email and password sit below it, collapsed under "Or log in/sign up with email".
+- When Google login is not enabled (`NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` not `true`), the email form is shown open as before. Google must be set up in Supabase first.
