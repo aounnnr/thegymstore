@@ -10,8 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "admin:hash": "tsx scripts/hash-admin-password.ts",
-    "admin:2fa": "tsx scripts/setup-admin-2fa.ts"
+    "admin:hash": "tsx scripts/hash-admin-password.ts"
   },
   "dependencies": {
     "@fontsource/afacad-flux": "^6.0.0",
