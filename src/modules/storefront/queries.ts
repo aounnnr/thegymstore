@@ -249,13 +249,16 @@ export async function listProducts(
 
 export async function getProductBySlug(slug: string) {
   const c = publicClient();
-  const { data, error } = await c
-    .from("storefront_products")
-    .select(
-      "id,title,slug,description,category_id,tags,seo_title,meta_description,published_at,price_from,benefits",
-    )
-    .eq("slug", slug)
-    .maybeSingle();
+  const base =
+    "id,title,slug,description,category_id,tags,seo_title,meta_description,published_at,price_from";
+  const find = (cols: string) =>
+    c.from("storefront_products").select(cols).eq("slug", slug).maybeSingle();
+  let res = await find(`${base},benefits`);
+  // Migration 0008 adds `benefits`; until the owner has run it, load the product without bullets.
+  if (res.error?.code === "42703" || res.error?.code === "PGRST204")
+    res = await find(base);
+  const { error } = res;
+  const data = res.data as unknown as StoreProduct | null;
   if (error) {
     console.error("[database] product", error.code, error.message);
     throw new Error("Could not load product");
