@@ -14,13 +14,14 @@ export function ReviewForm({ productId }: { productId: string }) {
   return (
     <details className="rounded-xl bg-[var(--soft)] p-4">
       <summary className="cursor-pointer text-sm font-semibold">
-        Bought this? Write a review
+        Bought this? Verify your purchase to write a review
       </summary>
       <form action={action} className="mt-3 space-y-3">
         <input type="hidden" name="product_id" value={productId} />
         <p className="text-xs text-neutral-600">
-          Only for delivered orders. Enter your order number and the phone
-          number you ordered with. Reviews appear after we approve them.
+          Only customers with a delivered order that includes this product can
+          review it. Enter your order number and the phone number you ordered
+          with. Reviews appear after we approve them.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <input
