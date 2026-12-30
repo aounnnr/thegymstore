@@ -169,3 +169,9 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 - Logged-out visitors see a "Log in to write a review" line; signed-in non-buyers see nothing; people who already reviewed see a thank-you.
 - The server action repeats the check (`src/modules/reviews/eligibility.ts`), then calls `submit_review` with the order's own number and phone taken from the database. No typed-in order number or phone. Guest orders are never matched to accounts by phone, so a guest buyer must have ordered while logged in to review.
 - Reviews still wait for admin approval.
+
+## Account overview
+
+- `/account` now opens with recent orders (last 3), the customer's own reviews with approval status, and a saved-preferences summary (mobile number, default address, payment method), above the editable details and addresses.
+- Payment method is shown as Cash on delivery only. No cards or wallets exist, so nothing payment-related is stored.
+- Saved items stay on the device (no account sync).
