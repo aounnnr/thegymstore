@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCustomer } from "@/lib/customer";
 import { safeNext } from "@/lib/safe-redirect";
-import { GoogleButton, SignupForm } from "../auth-forms";
+import { EmailOption, GoogleButton, SignupForm } from "../auth-forms";
 
 export const metadata = {
   title: "Create an account",
@@ -23,8 +23,10 @@ export default async function SignupPage({
         Save your details and see your orders. You can still check out without
         an account.
       </p>
-      <SignupForm next={next} />
-      <GoogleButton next={next} />
+      <GoogleButton next={next} label="Sign up with Google" />
+      <EmailOption summary="Or sign up with email">
+        <SignupForm next={next} />
+      </EmailOption>
     </main>
   );
 }

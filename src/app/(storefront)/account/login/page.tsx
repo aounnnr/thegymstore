@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCustomer } from "@/lib/customer";
 import { safeNext } from "@/lib/safe-redirect";
-import { GoogleButton, LoginForm } from "../auth-forms";
+import { EmailOption, GoogleButton, LoginForm } from "../auth-forms";
 
 export const metadata = {
   title: "Log in",
@@ -24,8 +24,10 @@ export default async function LoginPage({
           Google sign-in did not work. Please try again or use your email.
         </p>
       )}
-      <LoginForm next={next} />
-      <GoogleButton next={next} />
+      <GoogleButton next={next} label="Continue with Google" />
+      <EmailOption summary="Or log in with email">
+        <LoginForm next={next} />
+      </EmailOption>
       <p className="text-xs text-neutral-500">
         You can also check out without an account.
       </p>
