@@ -5,6 +5,7 @@ import {
   getReviews,
   getSettings,
 } from "@/modules/storefront/queries";
+import { deliveryWindow } from "@/modules/cart/delivery";
 import { ReviewForm } from "./review-form";
 import { formatPkr } from "@/modules/catalog/helpers";
 import { AddToCart } from "@/modules/cart/add-to-cart";
@@ -58,6 +59,13 @@ export default async function ProductPage({ params }: Props) {
     );
   if (!found) notFound();
   const { product, variants, images } = found;
+  const delivery = settings
+    ? deliveryWindow(
+        new Date(),
+        settings.deliveryDays.min,
+        settings.deliveryDays.max,
+      )
+    : null;
   const reviews = await getReviews(product.id).catch(() => []);
   const avg = reviews.length
     ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length
@@ -159,6 +167,18 @@ export default async function ProductPage({ params }: Props) {
               ))}
           </p>
         )}
+        {product.benefits && product.benefits.length > 0 && (
+          <ul className="space-y-1.5 text-sm text-neutral-800">
+            {product.benefits.map((b) => (
+              <li key={b} className="flex gap-2">
+                <span aria-hidden="true" className="text-green-500">
+                  ✓
+                </span>
+                {b}
+              </li>
+            ))}
+          </ul>
+        )}
         <AddToCart
           variants={variants.map((v) => ({
             id: v.id,
@@ -170,12 +190,34 @@ export default async function ProductPage({ params }: Props) {
             available: v.is_available,
           }))}
         />
-        <p className="rounded-xl bg-[var(--soft)] p-4 text-sm text-neutral-700">
-          {settings?.shipping_fee_enabled
-            ? `Shipping: ${formatPkr(settings.shipping_fee_amount)}.`
-            : "Free shipping."}{" "}
-          Cash on delivery. We confirm every order by phone.
-        </p>
+        <div className="space-y-1.5 rounded-xl bg-[var(--soft)] p-4 text-sm text-neutral-700">
+          <p>
+            <strong>Shipping:</strong>{" "}
+            {settings?.shipping_fee_enabled
+              ? formatPkr(settings.shipping_fee_amount)
+              : "Free"}
+            {settings?.shipping_fee_enabled &&
+            settings.offers.freeShippingThreshold > 0
+              ? `. Free on orders of ${formatPkr(settings.offers.freeShippingThreshold)} or more.`
+              : "."}
+          </p>
+          {delivery && (
+            <p>
+              <strong>Estimated delivery:</strong> {delivery}, after we confirm
+              your order by phone.
+            </p>
+          )}
+          {settings && settings.offers.tiers.length > 0 && (
+            <p>
+              <strong>Bundle and save:</strong>{" "}
+              {settings.offers.tiers
+                .map((t) => `buy ${t.min_qty}+ items, save ${t.percent}%`)
+                .join("; ")}
+              .
+            </p>
+          )}
+          <p>Cash on delivery. No other charges.</p>
+        </div>
         {product.description && (
           <div className="whitespace-pre-line text-neutral-800">
             {product.description}

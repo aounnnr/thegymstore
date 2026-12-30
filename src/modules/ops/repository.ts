@@ -381,7 +381,7 @@ export async function analyticsData(range: Range, now = new Date()) {
   const { data, error } = await db()
     .from("orders")
     .select(
-      "status,city,customer_phone,subtotal,discount_amount,total,coupon_code,utm_source,order_items(title_snapshot,quantity,unit_price)",
+      "status,city,customer_phone,subtotal,discount_amount,bundle_discount,total,coupon_code,utm_source,order_items(title_snapshot,quantity,unit_price)",
     )
     .gte("created_at", since)
     .limit(20000);
@@ -394,6 +394,7 @@ export async function analyticsData(range: Range, now = new Date()) {
     customer_phone: string;
     subtotal: number | string;
     discount_amount: number | string | null;
+    bundle_discount: number | string | null;
     total: number | string;
     coupon_code: string | null;
     utm_source: string | null;
@@ -409,6 +410,7 @@ export async function analyticsData(range: Range, now = new Date()) {
       phone: r.customer_phone,
       subtotal: Number(r.subtotal),
       discount: Number(r.discount_amount ?? 0),
+      bundle: Number(r.bundle_discount ?? 0),
       total: Number(r.total),
       coupon: r.coupon_code,
       utm_source: r.utm_source,
@@ -476,4 +478,57 @@ export async function erasePerson(phone: string, email: string | null) {
     if (u) ok((await db().auth.admin.deleteUser(u.id)).error);
   }
   return { customerFound: Boolean(data) };
+}
+
+// ------------------------------------------------------------ survey
+export const SURVEY_SOURCES = {
+  facebook_instagram: "Facebook or Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  google: "Google search",
+  friend_family: "Friend or family",
+  other: "Other",
+} as const;
+export type SurveySource = keyof typeof SURVEY_SOURCES;
+
+export async function saveSurvey(
+  orderNumber: string,
+  source: SurveySource,
+  comment: string | null,
+): Promise<"saved" | "exists" | "unknown_order"> {
+  const { data, error } = await db()
+    .from("orders")
+    .select("id")
+    .eq("order_number", orderNumber)
+    .maybeSingle();
+  if (error) fail("Could not look up the order.", error);
+  if (!data) return "unknown_order";
+  const ins = await db()
+    .from("survey_responses")
+    .insert({ order_id: data.id, source, comment });
+  if (ins.error?.code === "23505") return "exists";
+  ok(ins.error);
+  return "saved";
+}
+
+export async function surveyBreakdown(range: Range, now = new Date()) {
+  const { days } = periods(range, now);
+  const since = new Date(
+    new Date(`${days[0]}T00:00:00Z`).getTime() - 5 * 3600000,
+  ).toISOString();
+  const { data, error } = await db()
+    .from("survey_responses")
+    .select("source")
+    .gte("created_at", since)
+    .limit(20000);
+  if (error) fail("Could not load survey answers.", error);
+  const counts = new Map<string, number>();
+  for (const r of (data ?? []) as { source: string }[])
+    counts.set(r.source, (counts.get(r.source) ?? 0) + 1);
+  return [...counts]
+    .map(([source, n]) => ({
+      label: SURVEY_SOURCES[source as SurveySource] ?? source,
+      n,
+    }))
+    .sort((a, b) => b.n - a.n);
 }

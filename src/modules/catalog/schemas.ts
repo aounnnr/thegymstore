@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseOptions, parseTags, slugify } from "./helpers";
+import { parseBenefits, parseOptions, parseTags, slugify } from "./helpers";
 
 const text = (max: number) => z.string().trim().max(max);
 // A missing optional field counts as empty, so a form may send only the fields it shows.
@@ -40,6 +40,7 @@ export const productSchema = z
       .default("")
       .transform((v) => v || null),
     tags: z.string().default("").transform(parseTags),
+    benefits: z.string().default("").transform(parseBenefits),
     seo_title: optText(70),
     meta_description: optText(170),
     supplier_name: optText(120),

@@ -1,3 +1,10 @@
+import {
+  bundleDiscount,
+  nextTier,
+  NO_OFFERS,
+  shippingFor,
+  type Offers,
+} from "./pricing";
 export interface CartLine {
   variantId: string;
   quantity: number;
@@ -78,6 +85,12 @@ export interface QuotedLine {
 export interface Quote {
   lines: QuotedLine[];
   subtotal: number;
+  bundleDiscount: number;
+  qty: number;
+  delivery?: string | null;
+  freeShippingThreshold: number;
+  freeShippingRemaining: number | null;
+  nextTier: { itemsToAdd: number; percent: number } | null;
   shippingFee: number;
   shippingEnabled: boolean;
   total: number;
@@ -88,16 +101,33 @@ export function priceQuote(
   lines: QuotedLine[],
   shippingEnabled: boolean,
   shippingAmount: number,
+  offers: Offers = NO_OFFERS,
 ): Quote {
-  const subtotal = lines
-    .filter((l) => l.available)
-    .reduce((s, l) => s + l.unitPrice * l.quantity, 0);
-  const shippingFee = shippingEnabled && subtotal > 0 ? shippingAmount : 0;
+  const avail = lines.filter((l) => l.available);
+  const subtotal = avail.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
+  const qty = avail.reduce((s, l) => s + l.quantity, 0);
+  const bundle = bundleDiscount(subtotal, qty, offers.tiers);
+  const base = subtotal - bundle;
+  const shippingFee = shippingFor(
+    base,
+    shippingEnabled,
+    shippingAmount,
+    offers.freeShippingThreshold,
+  );
+  const freeAt = offers.freeShippingThreshold;
   return {
     lines,
     subtotal,
+    bundleDiscount: bundle,
+    qty,
+    freeShippingThreshold: freeAt,
+    freeShippingRemaining:
+      shippingEnabled && freeAt > 0 && base > 0
+        ? Math.max(0, freeAt - base)
+        : null,
+    nextTier: qty > 0 ? nextTier(qty, offers.tiers) : null,
     shippingFee,
     shippingEnabled,
-    total: subtotal + shippingFee,
+    total: base + shippingFee,
   };
 }

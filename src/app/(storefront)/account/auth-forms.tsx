@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkGuard } from "@/lib/network-guard";
 import Link from "next/link";
 import { useActionState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
@@ -9,7 +10,7 @@ const input = "w-full rounded border border-neutral-300 px-3 py-2";
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(
-    loginAction,
+    withNetworkGuard(loginAction),
     {},
   );
   return (
@@ -79,7 +80,7 @@ export function LoginForm({ next }: { next: string }) {
 
 export function SignupForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(
-    signupAction,
+    withNetworkGuard(signupAction),
     {},
   );
   return (

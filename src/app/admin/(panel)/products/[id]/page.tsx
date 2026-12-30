@@ -176,6 +176,15 @@ export default async function EditProductPage({
               />
             </label>
             <label className={`${label} md:col-span-2`}>
+              Key benefits (one per line, up to 6; only true, specific facts)
+              <textarea
+                name="benefits"
+                rows={4}
+                defaultValue={(p.benefits ?? []).join("\n")}
+                className={input}
+              />
+            </label>
+            <label className={`${label} md:col-span-2`}>
               Description (written by you)
               <textarea
                 name="description"

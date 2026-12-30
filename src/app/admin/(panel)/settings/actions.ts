@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/auth";
 import type { FormState } from "@/components/action-form";
 import { firstError } from "@/modules/catalog/schemas";
 import { audit } from "@/modules/catalog/repository";
+import { offersSchema } from "@/modules/storefront/offers-schema";
 import { settingsSchema } from "@/modules/storefront/settings-schema";
 import { serviceClient } from "@/lib/supabase/service";
 
@@ -24,15 +25,22 @@ export async function saveSettingsAction(
     business_hours: fd.get("business_hours") ?? "",
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
-  const rows = Object.entries(parsed.data).map(([key, value]) => ({
-    key,
-    value,
-  }));
+  const offers = offersSchema.safeParse(Object.fromEntries(fd));
+  if (!offers.success) return { error: firstError(offers.error) };
+  const rows = Object.entries({ ...parsed.data, ...offers.data }).map(
+    ([key, value]) => ({
+      key,
+      value,
+    }),
+  );
   const { error } = await serviceClient()
     .from("settings")
     .upsert(rows, { onConflict: "key" });
   if (error) return { error: "Could not save settings. Please try again." };
-  await audit("settings.update", "settings", null, parsed.data);
+  await audit("settings.update", "settings", null, {
+    ...parsed.data,
+    ...offers.data,
+  });
   revalidatePath("/", "layout");
   return { ok: "Saved." };
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { publicClient } from "@/lib/supabase/public";
 import { publicImageUrl } from "@/modules/catalog/public-urls";
+import { deliveryWindow } from "./delivery";
 import { getSettings } from "@/modules/storefront/queries";
 import {
   parseCart,
@@ -12,6 +13,19 @@ import {
 
 /** Reads current prices and availability from the public views, for display only. */
 export async function quoteCart(rawLines: unknown): Promise<Quote> {
+  const q = await quoteCartInner(rawLines);
+  const s = await getSettings();
+  return {
+    ...q,
+    delivery: deliveryWindow(
+      new Date(),
+      s.deliveryDays.min,
+      s.deliveryDays.max,
+    ),
+  };
+}
+
+async function quoteCartInner(rawLines: unknown): Promise<Quote> {
   const lines: CartLine[] = parseCart(JSON.stringify(rawLines));
   const settings = await getSettings();
   if (!lines.length)
@@ -19,6 +33,7 @@ export async function quoteCart(rawLines: unknown): Promise<Quote> {
       [],
       settings.shipping_fee_enabled,
       settings.shipping_fee_amount,
+      settings.offers,
     );
 
   const c = publicClient();
@@ -92,5 +107,6 @@ export async function quoteCart(rawLines: unknown): Promise<Quote> {
     quoted,
     settings.shipping_fee_enabled,
     settings.shipping_fee_amount,
+    settings.offers,
   );
 }

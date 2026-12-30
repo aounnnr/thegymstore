@@ -86,6 +86,6 @@ export async function loginAction(
 }
 
 export async function logoutAction() {
-  await (await customerClient()).auth.signOut();
+  await (await customerClient()).auth.signOut({ scope: "local" });
   redirect("/");
 }

@@ -1,6 +1,6 @@
-import Link from "next/link";
+import { PillTabs } from "@/components/fx/pill-tabs";
 import { requireAdmin } from "@/lib/admin/auth";
-import { analyticsData } from "@/modules/ops/repository";
+import { analyticsData, surveyBreakdown } from "@/modules/ops/repository";
 import { RANGES, RANGE_LABEL, parseRange } from "@/modules/orders/dashboard";
 import { formatPkr } from "@/modules/catalog/helpers";
 
@@ -14,7 +14,10 @@ export default async function AnalyticsPage({
 }) {
   await requireAdmin();
   const range = parseRange((await searchParams).range);
-  const a = await analyticsData(range);
+  const [a, survey] = await Promise.all([
+    analyticsData(range),
+    surveyBreakdown(range),
+  ]);
   const stats: [string, string][] = [
     ["Orders", String(a.total)],
     ["Confirmation rate", p(a.confirmationRate)],
@@ -27,22 +30,20 @@ export default async function AnalyticsPage({
     ["Customers", String(a.customers)],
     ["Repeat customers", `${a.repeatCustomers} (${p(a.repeatRate)})`],
     ["Coupon orders", `${a.couponOrders} (-${formatPkr(a.couponDiscount)})`],
+    ["Bundle orders", `${a.bundleOrders} (-${formatPkr(a.bundleDiscount)})`],
   ];
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Analytics &amp; Reports</h1>
-        <nav className="flex gap-3 text-sm">
-          {RANGES.map((r) => (
-            <Link
-              key={r}
-              href={`/admin/analytics?range=${r}`}
-              className={r === range ? "font-semibold underline" : "opacity-70"}
-            >
-              {RANGE_LABEL[r]}
-            </Link>
-          ))}
-        </nav>
+        <PillTabs
+          label="Date range"
+          active={`/admin/analytics?range=${range}`}
+          tabs={RANGES.map((r) => ({
+            href: `/admin/analytics?range=${r}`,
+            label: RANGE_LABEL[r],
+          }))}
+        />
       </div>
       <p className="text-sm opacity-70">
         All figures come from your real orders. Delivery success = delivered ÷
@@ -60,6 +61,22 @@ export default async function AnalyticsPage({
       <div className="grid gap-6 lg:grid-cols-2">
         <Table title="Cities" rows={a.cities} />
         <Table title="Traffic source (utm_source)" rows={a.sources} />
+      </div>
+      <div className="rounded border">
+        <h2 className="p-3 font-semibold">
+          How customers heard about us (survey)
+        </h2>
+        <table className="w-full text-left text-sm">
+          <tbody>
+            {survey.map((s) => (
+              <tr key={s.label} className="border-t">
+                <td className="p-2">{s.label}</td>
+                <td className="p-2">{s.n}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {survey.length === 0 && <p className="p-3 text-sm">No answers yet.</p>}
       </div>
       <div className="rounded border">
         <h2 className="p-3 font-semibold">

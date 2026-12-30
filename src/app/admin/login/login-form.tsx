@@ -1,11 +1,12 @@
 "use client";
 
+import { withNetworkGuard } from "@/lib/network-guard";
 import { useActionState } from "react";
 import { loginAction, type LoginState } from "./actions";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(
-    loginAction,
+    withNetworkGuard(loginAction),
     {},
   );
   return (

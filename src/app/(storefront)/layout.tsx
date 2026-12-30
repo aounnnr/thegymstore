@@ -7,6 +7,7 @@ import "@fontsource/source-code-pro/600.css";
 import "material-symbols/outlined.css";
 import { PageShell } from "@/components/store/page-shell";
 import { SiteFooter } from "@/components/store/site-footer";
+import { OfflineBanner } from "@/components/offline-banner";
 import { CookieBanner } from "@/components/store/cookie-banner";
 import { SiteHeader } from "@/components/store/site-header";
 import { formatPkr } from "@/modules/catalog/helpers";
@@ -39,6 +40,7 @@ export default async function StorefrontLayout({
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <OfflineBanner />
       <UtmCapture />
       <CookieBanner />
       <ChatWidget action={chatAction} />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/store/icon";
+import { keyFor, Shortcuts } from "./shortcuts";
 
 type NavItem = { href?: string; label: string; icon: string; badge?: boolean };
 // Items without an href are planned modules: shown as in the design, but not clickable yet.
@@ -87,6 +88,7 @@ export function AdminShell({
             <p className="text-xs text-[var(--a-muted)]">Pakistan Admin</p>
           </div>
         </div>
+        <Shortcuts />
         <nav aria-label="Admin" className="flex-1 overflow-y-auto py-2">
           {NAV.map((n) => {
             const active = section?.label === n.label;
@@ -103,6 +105,15 @@ export function AdminShell({
                   <span className="rounded-full bg-[var(--a-primary)] px-2 py-0.5 text-xs font-bold text-white">
                     {pending}
                   </span>
+                )}
+                {n.href && keyFor(n.href) && (
+                  <kbd
+                    aria-hidden="true"
+                    title={`Shortcut: G then ${keyFor(n.href)!.toUpperCase()}`}
+                    className="hidden rounded border border-[var(--a-line)] px-1 text-[10px] font-semibold uppercase text-[var(--a-muted)] lg:inline"
+                  >
+                    G {keyFor(n.href)}
+                  </kbd>
                 )}
                 {!n.href && (
                   <span className="rounded bg-[var(--a-elev)] px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide">
@@ -189,7 +200,7 @@ export function AdminShell({
             <input
               name="q"
               aria-label="Search orders"
-              placeholder="Search orders: number, phone, name"
+              placeholder="Search orders (press /)"
               className="w-full !pl-9"
             />
           </form>

@@ -70,3 +70,20 @@ export function checkImage(file: {
   if (file.size === 0) return "Choose an image first.";
   return null;
 }
+
+/** One benefit per line: trims, drops blanks and duplicates, keeps up to 6 of at most 120 characters. */
+export function parseBenefits(raw: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const line of raw.split(/\r?\n/)) {
+    const t = line
+      .replace(/^[\s•*-]+/, "")
+      .trim()
+      .slice(0, 120);
+    if (!t || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase());
+    out.push(t);
+    if (out.length === 6) break;
+  }
+  return out;
+}
