@@ -6,6 +6,7 @@ import {
   getSettings,
 } from "@/modules/storefront/queries";
 import { deliveryWindow } from "@/modules/cart/delivery";
+import { ProductGallery } from "@/components/store/product-gallery";
 import { ReviewForm } from "./review-form";
 import { formatPkr } from "@/modules/catalog/helpers";
 import { AddToCart } from "@/modules/cart/add-to-cart";
@@ -132,21 +133,7 @@ export default async function ProductPage({ params }: Props) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div className="space-y-2">
-        {images.length === 0 && (
-          <div className="aspect-square rounded-xl bg-[var(--soft)]" />
-        )}
-        {images.map((img, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={img.url}
-            src={img.url}
-            alt={img.alt ?? product.title}
-            loading={i === 0 ? "eager" : "lazy"}
-            className="w-full rounded-xl"
-          />
-        ))}
-      </div>
+      <ProductGallery images={images} title={product.title} />
       <div className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight">{product.title}</h1>
         {variants.some(
@@ -247,6 +234,10 @@ export default async function ProductPage({ params }: Props) {
             <p className="whitespace-pre-line">{r.body}</p>
           </div>
         ))}
+        <p className="text-sm text-neutral-600">
+          Anyone can read reviews. Only customers who bought and received this
+          product can write one.
+        </p>
         <ReviewForm productId={product.id} />
       </section>
     </main>

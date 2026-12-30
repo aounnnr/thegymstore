@@ -152,3 +152,8 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 | Time zone change                | All dates rendered in Asia/Karachi explicitly                                    |
 | Arabic / Persian digits         | Converted to Latin digits in phone input; layout stays LTR English               |
 | Two phones                      | Logout signs out this device only                                                |
+
+## Product image slider and buyer-only reviews
+
+- Product photos are one swipeable slider (arrows, thumbnails, counter, arrow keys), not a vertical stack.
+- Anyone can read approved reviews. Writing one requires a delivered order that contains the product, matched by order number and phone. This is enforced in the database function `submit_review`, not only in the form. One review per order and product; reviews still wait for admin approval.
