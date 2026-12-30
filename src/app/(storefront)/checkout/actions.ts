@@ -3,10 +3,12 @@
 import { redirect } from "next/navigation";
 import { getCustomer } from "@/lib/customer";
 import { clientIp } from "@/lib/request-ip";
+import { listProducts } from "@/modules/storefront/queries";
 import { quoteCart } from "@/modules/cart/quote";
 import type { Quote } from "@/modules/cart/cart";
 import {
   checkoutSchema,
+  tidyForm,
   orderErrorMessage,
   trackSchema,
 } from "@/modules/orders/schemas";
@@ -66,7 +68,7 @@ export async function placeOrderAction(
   _prev: CheckoutState,
   fd: FormData,
 ): Promise<CheckoutState> {
-  const parsed = checkoutSchema.safeParse(Object.fromEntries(fd));
+  const parsed = checkoutSchema.safeParse(tidyForm(fd));
   if (!parsed.success)
     return {
       error: parsed.error.issues[0]?.message ?? "Please check your details.",
@@ -148,5 +150,49 @@ export async function trackOrderAction(
       error: "Something went wrong. Please try again in a few minutes.",
       fields,
     };
+  }
+}
+
+export interface Upsell {
+  slug: string;
+  title: string;
+  price: number;
+  variantId: string;
+  image: { url: string; alt: string | null } | null;
+}
+
+/** Up to three one-tap add-ons that are not already in the cart. */
+export async function upsellsAction(
+  inCartSlugs: unknown,
+  remaining: unknown,
+): Promise<Upsell[]> {
+  const have = new Set(
+    Array.isArray(inCartSlugs)
+      ? inCartSlugs.filter((s): s is string => typeof s === "string")
+      : [],
+  );
+  const gap = typeof remaining === "number" && remaining > 0 ? remaining : 0;
+  try {
+    const list = await listProducts({ limit: 24 });
+    const ok = list.filter(
+      (p) => !have.has(p.slug) && p.quick_variant_id && p.price_from !== null,
+    );
+    // Closest price at or above the gap first (so one tap unlocks free shipping), else cheapest.
+    const score = (p: (typeof ok)[number]) => {
+      const price = p.price_from as number;
+      return gap > 0 && price >= gap ? price - gap : 1e9 + price;
+    };
+    return ok
+      .sort((a, b) => score(a) - score(b))
+      .slice(0, 3)
+      .map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        price: p.price_from as number,
+        variantId: p.quick_variant_id as string,
+        image: p.image,
+      }));
+  } catch {
+    return [];
   }
 }

@@ -1,3 +1,4 @@
+import { parseTiers, type Offers } from "@/modules/cart/pricing";
 import "server-only";
 import { publicClient } from "@/lib/supabase/public";
 import { publicImageUrl } from "@/modules/catalog/public-urls";
@@ -13,6 +14,7 @@ export interface StoreProduct {
   title: string;
   slug: string;
   description: string;
+  benefits?: string[];
   category_id: string | null;
   tags: string[];
   seo_title: string | null;
@@ -37,6 +39,8 @@ export interface StoreSettings {
   shipping_fee_enabled: boolean;
   shipping_fee_amount: number;
   announcement: string;
+  offers: Offers;
+  deliveryDays: { min: number; max: number };
   business: {
     name: string;
     address: string;
@@ -64,6 +68,17 @@ export async function getSettings(): Promise<StoreSettings> {
       typeof m.get("announcement_text") === "string"
         ? (m.get("announcement_text") as string).trim()
         : "",
+    offers: {
+      tiers: parseTiers(m.get("bundle_tiers")),
+      freeShippingThreshold: Math.max(
+        0,
+        Number(m.get("free_shipping_threshold") ?? 0) || 0,
+      ),
+    },
+    deliveryDays: {
+      min: Math.max(0, Number(m.get("delivery_days_min") ?? 0) || 0),
+      max: Math.max(0, Number(m.get("delivery_days_max") ?? 0) || 0),
+    },
     business: {
       name: str(m.get("business_name")),
       address: str(m.get("business_address")),
@@ -237,7 +252,7 @@ export async function getProductBySlug(slug: string) {
   const { data, error } = await c
     .from("storefront_products")
     .select(
-      "id,title,slug,description,category_id,tags,seo_title,meta_description,published_at,price_from",
+      "id,title,slug,description,category_id,tags,seo_title,meta_description,published_at,price_from,benefits",
     )
     .eq("slug", slug)
     .maybeSingle();

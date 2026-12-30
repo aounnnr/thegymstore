@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkGuard } from "@/lib/network-guard";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
@@ -7,12 +8,41 @@ import {
   placeOrderAction,
   type CheckoutState,
 } from "@/app/(storefront)/checkout/actions";
+import { Field } from "@/components/field";
+import { formatPhoneInput } from "@/lib/format";
+import * as validators from "@/lib/validators";
 import { Summary, useQuote } from "./cart-view";
 import { ProgressButton } from "@/components/fx/progress-button";
 import { attributionAllowed } from "@/modules/consent/consent";
 import { UTM_KEY } from "./utm-capture";
 
 const input = "w-full rounded border border-neutral-300 px-3 py-2";
+type Draft = "name" | "phone" | "city" | "address" | "landmark" | "notes";
+const EMPTY_DRAFT: Record<Draft, string> = {
+  name: "",
+  phone: "",
+  city: "",
+  address: "",
+  landmark: "",
+  notes: "",
+};
+const DRAFT_KEY = "checkout.draft.v1";
+
+/** Keeps what the person typed if they press Back, refresh or leave and return (this tab only). */
+function readDraft(): Partial<Record<Draft, string>> {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+function writeDraft(d: Record<Draft, string>) {
+  try {
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  } catch {
+    /* storage blocked */
+  }
+}
 
 export function CheckoutForm({
   prefill,
@@ -25,9 +55,22 @@ export function CheckoutForm({
 }) {
   const { cart, quote, failed, loading } = useQuote();
   const [state, action] = useActionState<CheckoutState, FormData>(
-    placeOrderAction,
+    withNetworkGuard(placeOrderAction),
     {},
   );
+  const [v, setV] = useState<Record<Draft, string>>(() => ({
+    ...EMPTY_DRAFT,
+    ...(prefill ?? {}),
+    ...readDraft(),
+    ...(state.fields ?? {}),
+  }));
+  const set = (k: Draft) => (val: string) => {
+    setV((cur) => {
+      const next = { ...cur, [k]: val };
+      writeDraft(next);
+      return next;
+    });
+  };
   const [code, setCode] = useState("");
   const [applied, setApplied] = useState<{
     code: string;
@@ -47,7 +90,10 @@ export function CheckoutForm({
 
   async function applyCoupon() {
     if (!quote) return;
-    const r = await couponPreviewAction(code, quote.subtotal);
+    const r = await couponPreviewAction(
+      code,
+      quote.subtotal - quote.bundleDiscount,
+    );
     if ("discount" in r) {
       setApplied({ code: code.trim().toUpperCase(), discount: r.discount });
       setCouponMsg("");
@@ -115,70 +161,70 @@ export function CheckoutForm({
         {["utm_source", "utm_medium", "utm_campaign"].map((k) => (
           <input key={k} type="hidden" name={k} value={utm[k] ?? ""} />
         ))}
-        <label className="block text-sm">
-          Full name
-          <input
-            name="name"
-            defaultValue={state.fields?.name ?? prefill?.name}
-            required
-            autoComplete="name"
-            className={input}
-          />
-        </label>
-        <label className="block text-sm">
-          Mobile number
-          <input
-            name="phone"
-            defaultValue={state.fields?.phone ?? prefill?.phone}
-            type="tel"
-            required
-            autoComplete="tel"
-            inputMode="tel"
-            placeholder="0300 1234567"
-            className={input}
-          />
-          <span className="text-xs text-neutral-500">
-            We will call this number to confirm your order.
-          </span>
-        </label>
-        <label className="block text-sm">
-          City
-          <input
-            name="city"
-            defaultValue={state.fields?.city ?? prefill?.city}
-            required
-            autoComplete="address-level2"
-            className={input}
-          />
-        </label>
-        <label className="block text-sm">
-          Full address
-          <textarea
-            name="address"
-            defaultValue={state.fields?.address ?? prefill?.address}
-            required
-            rows={3}
-            autoComplete="street-address"
-            className={input}
-          />
-        </label>
-        <label className="block text-sm">
-          Nearby landmark (optional)
-          <input
-            name="landmark"
-            defaultValue={state.fields?.landmark ?? prefill?.landmark}
-            className={input}
-          />
-        </label>
-        <label className="block text-sm">
-          Order notes (optional)
-          <textarea
-            name="notes"
-            defaultValue={state.fields?.notes}
-            rows={2}
-            className={input}
-          />
-        </label>
+        <Field
+          name="name"
+          label="Full name"
+          value={v.name}
+          onChange={set("name")}
+          validate={validators.fullName}
+          autoComplete="name"
+        />
+        <Field
+          name="phone"
+          label="Mobile number"
+          value={v.phone}
+          onChange={set("phone")}
+          validate={validators.phone}
+          format={formatPhoneInput}
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+          placeholder="0300 1234567"
+          hint="We will call this number to confirm your order."
+        />
+        <Field
+          name="city"
+          label="City"
+          value={v.city}
+          onChange={set("city")}
+          validate={validators.minLength(2, "Please enter your city.")}
+          autoComplete="address-level2"
+        />
+        <Field
+          name="address"
+          label="Full address"
+          value={v.address}
+          onChange={set("address")}
+          validate={validators.address}
+          multiline
+          autoComplete="street-address"
+        />
+        <details
+          className="rounded border border-neutral-300 p-3 text-sm"
+          open={Boolean(v.landmark || v.notes)}
+        >
+          <summary className="cursor-pointer font-medium">
+            Add a landmark or order notes (optional)
+          </summary>
+          <div className="mt-3 space-y-3">
+            <Field
+              name="landmark"
+              label="Nearby landmark"
+              value={v.landmark}
+              onChange={set("landmark")}
+              optional
+            />
+            <Field
+              name="notes"
+              label="Order notes"
+              value={v.notes}
+              onChange={set("notes")}
+              multiline
+              rows={2}
+              optional
+            />
+          </div>
+        </details>
       </div>
       <aside className="h-fit space-y-4 card">
         <h2 className="font-semibold">Order summary</h2>
@@ -192,8 +238,14 @@ export function CheckoutForm({
             </li>
           ))}
         </ul>
-        <div className="space-y-1">
-          <div className="flex gap-2">
+        <details
+          className="space-y-1 text-sm"
+          open={Boolean(applied || couponMsg)}
+        >
+          <summary className="cursor-pointer font-medium">
+            Have a discount code?
+          </summary>
+          <div className="mt-2 flex gap-2">
             <input
               value={code}
               onChange={(e) => {
@@ -218,8 +270,14 @@ export function CheckoutForm({
               {couponMsg}
             </p>
           )}
-        </div>
+        </details>
         <Summary quote={quote} discount={applied?.discount ?? 0} />
+        {quote.delivery && (
+          <p className="text-xs text-neutral-600">
+            Estimated delivery: <strong>{quote.delivery}</strong>, after we
+            confirm your order by phone.
+          </p>
+        )}
         <p className="text-xs text-neutral-600">
           The total above includes shipping, with no other charges added by us.
           Pay cash when your order arrives. We will call you to confirm before

@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkGuard } from "@/lib/network-guard";
 import { useActionState, useRef, type ReactNode } from "react";
 import { HoldButton } from "@/components/fx/hold-button";
 import { ProgressButton } from "@/components/fx/progress-button";
@@ -22,7 +23,10 @@ export function ActionForm({
   danger?: boolean;
   confirm?: string;
 }) {
-  const [state, run] = useActionState(action, {} as FormState);
+  const [state, run] = useActionState(
+    withNetworkGuard(action),
+    {} as FormState,
+  );
   const ref = useRef<HTMLFormElement>(null);
   return (
     <form ref={ref} action={run} className={className}>

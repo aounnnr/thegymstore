@@ -2,7 +2,24 @@ import { z } from "zod";
 import { normalizePkPhone } from "@/lib/phone";
 import { parseCart } from "@/modules/cart/cart";
 
+/** Removes control and zero-width characters, normalises Unicode; emoji and any script are allowed. */
+export const tidy = (v: string) =>
+  v
+    .normalize("NFC")
+
+    .replace(
+      /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,
+      "",
+    )
+    .replace(/\s+/g, " ");
 const clean = (max: number) => z.string().trim().max(max);
+
+/** Form values as an object with every text value tidied (see tidy). */
+export function tidyForm(fd: FormData): Record<string, unknown> {
+  return Object.fromEntries(
+    [...fd].map(([k, v]) => [k, typeof v === "string" ? tidy(v) : v]),
+  );
+}
 
 export const checkoutSchema = z.object({
   consent: z.literal("on", {

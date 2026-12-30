@@ -4,6 +4,7 @@ export interface AnalyticsOrder {
   phone: string;
   subtotal: number;
   discount: number;
+  bundle?: number;
   total: number;
   coupon: string | null;
   utm_source: string | null;
@@ -98,6 +99,11 @@ export function analyze(orders: AnalyticsOrder[], lines: AnalyticsLine[]) {
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 8),
     couponOrders: withCoupon.length,
-    couponDiscount: withCoupon.reduce((s, o) => s + o.discount, 0),
+    couponDiscount: withCoupon.reduce(
+      (s, o) => s + Math.max(0, o.discount - (o.bundle ?? 0)),
+      0,
+    ),
+    bundleOrders: orders.filter((o) => (o.bundle ?? 0) > 0).length,
+    bundleDiscount: orders.reduce((s, o) => s + (o.bundle ?? 0), 0),
   };
 }

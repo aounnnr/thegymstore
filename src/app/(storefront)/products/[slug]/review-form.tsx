@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkGuard } from "@/lib/network-guard";
 import { useActionState } from "react";
 import { submitReviewAction, type ReviewState } from "./review-actions";
 
@@ -7,7 +8,7 @@ const input = "w-full rounded border border-neutral-300 px-3 py-2 text-sm";
 
 export function ReviewForm({ productId }: { productId: string }) {
   const [state, action, pending] = useActionState<ReviewState, FormData>(
-    submitReviewAction,
+    withNetworkGuard(submitReviewAction),
     {},
   );
   return (

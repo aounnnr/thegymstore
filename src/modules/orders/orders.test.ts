@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { checkoutSchema, orderErrorMessage, trackSchema } from "./schemas";
+import {
+  checkoutSchema,
+  tidy,
+  orderErrorMessage,
+  trackSchema,
+} from "./schemas";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const base = {
@@ -62,5 +67,13 @@ describe("checkout consent", () => {
     const r = checkoutSchema.safeParse(rest);
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues[0].message).toMatch(/tick the box/);
+  });
+});
+
+describe("names with emoji and odd characters", () => {
+  it("keeps emoji, strips invisible characters and collapses spaces", () => {
+    expect(tidy("Ali \u200b Khan 💪\u0007")).toBe("Ali Khan 💪");
+    expect(tidy("Zoë  Müller")).toBe("Zoë Müller");
+    expect(tidy("علی خان")).toBe("علی خان");
   });
 });

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CartOffers } from "./cart-offers";
+import { Changed } from "@/components/fx/changed";
 import { useEffect, useState } from "react";
 import { quoteCartAction } from "@/app/(storefront)/checkout/actions";
 import { formatPkr } from "@/modules/catalog/helpers";
@@ -45,12 +47,26 @@ export function Summary({
     <dl className="space-y-1 text-sm">
       <div className="flex justify-between">
         <dt>Subtotal</dt>
-        <dd>{formatPkr(quote.subtotal)}</dd>
+        <dd>
+          <Changed value={quote.subtotal}>{formatPkr(quote.subtotal)}</Changed>
+        </dd>
       </div>
+      {quote.bundleDiscount > 0 && (
+        <div className="flex justify-between">
+          <dt>Bundle savings</dt>
+          <dd>
+            <Changed value={quote.bundleDiscount}>
+              -{formatPkr(quote.bundleDiscount)}
+            </Changed>
+          </dd>
+        </div>
+      )}
       {discount > 0 && (
         <div className="flex justify-between">
           <dt>Discount</dt>
-          <dd>-{formatPkr(discount)}</dd>
+          <dd>
+            <Changed value={discount}>-{formatPkr(discount)}</Changed>
+          </dd>
         </div>
       )}
       <div className="flex justify-between">
@@ -63,7 +79,11 @@ export function Summary({
       </div>
       <div className="flex justify-between border-t pt-1 text-base font-semibold">
         <dt>Total (cash on delivery)</dt>
-        <dd>{formatPkr(quote.total - discount)}</dd>
+        <dd>
+          <Changed value={quote.total - discount}>
+            {formatPkr(quote.total - discount)}
+          </Changed>
+        </dd>
       </div>
     </dl>
   );
@@ -159,7 +179,14 @@ export function CartView() {
         ))}
       </ul>
       <aside className="h-fit space-y-4 card">
+        <CartOffers quote={quote} />
         <Summary quote={quote} />
+        {quote.delivery && (
+          <p className="text-xs text-neutral-600">
+            Estimated delivery: <strong>{quote.delivery}</strong>, after we
+            confirm your order by phone.
+          </p>
+        )}
         {canCheckout ? (
           <Link href="/checkout" className="btn block">
             Checkout

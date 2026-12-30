@@ -125,3 +125,30 @@ Each entry is **Decided** (owner said so), **Assumption** (safe, easy to change)
 - **Data deletion** anonymises instead of deleting order rows (amounts and items are kept for accounting); blocked while an order is active; also deletes the Supabase sign-in account. Identity is confirmed by phone call, consistent with order verification.
 - **Saved items (heart)** live in the browser only; nothing is sent to the server until the visitor opens the page.
 - **Copy**: unsupported claims ("premium", "commercial gyms", "our warehouse", "zero risk") removed. See `docs/COMPLIANCE.md`.
+
+## UX and conversion pass (migration `0008_conversion.sql`)
+
+- All offers start OFF and are set by the owner in Admin → Settings: free-shipping threshold, up to 3 bundle tiers (by total quantity), delivery days. Nothing is shown to customers until set.
+- Order of discounts (same in SQL and `pricing.ts`): bundle tier discount first, then coupon on the remaining amount; free shipping when subtotal minus bundle discount reaches the threshold. `orders.discount_amount` = bundle + coupon; `bundle_discount` stored separately for analytics.
+- Delivery date is an estimate range from owner-set days (Pakistan time, Sundays skipped), shown only when configured. It is not a promise.
+- Benefit bullets are written by the owner per product (max 6). Claude never invents them.
+- One-tap upsells exist in the cart before purchase only. Adding to an already placed order was deliberately not built (conflicts with phone verification and supplier submission).
+- Post-purchase survey ("How did you hear about us?"): one answer per order, no personal data, shown in Analytics.
+- No visitor tracking, so "profit per visitor" is not measurable. Admin shows profit, margin, orders and bundle/coupon analytics.
+- Inputs: phone and numbers grouped for reading, live inline validation, checkout draft kept in sessionStorage (survives Back, cleared after order), optional fields collapsed, changed totals flash.
+- Admin shortcuts shown on screen: `G` then a letter navigates, `/` searches orders, `?` lists all. Storefront `/` opens search.
+
+### Edge cases handled
+
+| Case                            | Handling                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| Back during checkout            | Draft restored from sessionStorage                                               |
+| Emoji / odd characters in names | Allowed; control and zero-width characters stripped, text normalised             |
+| Offline then submit/upload      | `withNetworkGuard` on every form action plus an offline banner; the form is kept |
+| Huge text size                  | Layout uses rem and wrapping; checked below                                      |
+| Double tap on sign up/order     | Submit button locks while pending; server rejects duplicates                     |
+| Denied permissions              | The site asks for none (no location, notifications, camera)                      |
+| Quit mid-flow                   | Cart and checkout draft persist; in-memory cart if storage is blocked            |
+| Time zone change                | All dates rendered in Asia/Karachi explicitly                                    |
+| Arabic / Persian digits         | Converted to Latin digits in phone input; layout stays LTR English               |
+| Two phones                      | Logout signs out this device only                                                |

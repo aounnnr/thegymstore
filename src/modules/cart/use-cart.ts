@@ -8,11 +8,13 @@ let cachedRaw: string | null | undefined;
 let cachedCart: CartLine[] = [];
 const EMPTY: CartLine[] = [];
 
+let memory: string | null = null; // used when the browser blocks storage
+
 function read(): string | null {
   try {
-    return window.localStorage.getItem(CART_KEY);
+    return window.localStorage.getItem(CART_KEY) ?? memory;
   } catch {
-    return null;
+    return memory;
   }
 }
 function snapshot(): CartLine[] {
@@ -36,10 +38,12 @@ function subscribe(cb: () => void) {
 }
 
 export function writeCart(cart: CartLine[]) {
+  const raw = JSON.stringify(cart);
+  memory = raw;
   try {
-    window.localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    window.localStorage.setItem(CART_KEY, raw);
   } catch {
-    /* storage blocked: cart stays empty */
+    /* storage blocked: the cart lives in memory for this visit */
   }
   listeners.forEach((l) => l());
 }

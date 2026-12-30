@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ClearCart } from "@/modules/cart/clear-cart";
+import { Survey } from "./survey";
 
 export const metadata = {
   title: "Order received",
@@ -33,6 +34,7 @@ export default async function OrderPlaced({
         Pay cash when it arrives. You can follow your order any time with your
         order number and phone number.
       </p>
+      {number && <Survey order={number} />}
       <p className="flex gap-4">
         <Link href="/track" className="underline">
           Track your order

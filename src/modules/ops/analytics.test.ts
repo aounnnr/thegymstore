@@ -56,5 +56,6 @@ describe("analyze", () => {
     expect(a.products).toEqual([{ title: "Shirt", units: 2, revenue: 1000 }]);
     expect(a.couponOrders).toBe(1);
     expect(a.couponDiscount).toBe(100);
+    expect(a.bundleOrders).toBe(0);
   });
 });

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CartLink } from "@/modules/cart/cart-link";
 import { Icon } from "./icon";
 
@@ -32,6 +32,25 @@ export function SiteHeader() {
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (
+        e.key !== "/" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        (t &&
+          (t.isContentEditable ||
+            ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)))
+      )
+        return;
+      e.preventDefault();
+      setSearch(true);
+      setTimeout(() => inputRef.current?.focus(), 50);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   return (
     <header className="sticky top-0 z-40 w-full border-b border-outline-variant glass-strong !border-x-0 !border-t-0">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-gutter-md px-gutter-md sm:h-20 sm:px-gutter-lg">
@@ -84,7 +103,7 @@ export function SiteHeader() {
               type="search"
               tabIndex={search ? 0 : -1}
               aria-label="Search products"
-              placeholder="Search gear…"
+              placeholder="Search gear (press /)"
               onBlur={(e) => {
                 if (!e.target.value) setSearch(false);
               }}

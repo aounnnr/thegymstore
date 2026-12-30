@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkGuard } from "@/lib/network-guard";
 import { useActionState } from "react";
 import { ProgressButton } from "@/components/fx/progress-button";
 import { dataRequestAction, type RequestState } from "./actions";
@@ -8,7 +9,7 @@ const input = "w-full rounded border border-neutral-300 px-3 py-2 text-sm";
 
 export function DataRequestForm() {
   const [state, action] = useActionState<RequestState, FormData>(
-    dataRequestAction,
+    withNetworkGuard(dataRequestAction),
     {},
   );
   if (state.ok)

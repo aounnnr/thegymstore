@@ -9,13 +9,13 @@ let n = 0;
 const PHONE = "+923001234567";
 const denied = (p: Promise<unknown>) => expect(p).rejects.toThrow();
 
-async function order(coupon: string | null = null) {
+async function order(coupon: string | null = null, qty = 2) {
   const r = await db.query<{ r: { order_id: string; total: string } }>(
     "select public.create_order($1,null,'Ali Khan',$2,'Lahore','House 1, Street 2','','',$3::jsonb,'{}'::jsonb,$4) as r",
     [
       `key-${++n}-abcdefgh`,
       PHONE,
-      JSON.stringify([{ variant_id: vid, quantity: 2 }]),
+      JSON.stringify([{ variant_id: vid, quantity: qty }]),
       coupon,
     ],
   );
@@ -254,5 +254,115 @@ describe("privacy", () => {
       ),
     );
     expect(r.rows.length).toBe(5);
+  });
+});
+
+describe("bundle tiers and free shipping", () => {
+  const setting = (key: string, value: unknown) =>
+    db.query(
+      "insert into public.settings (key,value) values ($1,$2::jsonb) on conflict (key) do update set value = excluded.value",
+      [key, JSON.stringify(value)],
+    );
+  const row = async (id: string) =>
+    (
+      await db.query<Record<string, string>>(
+        "select subtotal, discount_amount, bundle_discount, shipping_fee_charged, total from public.orders where id=$1",
+        [id],
+      )
+    ).rows[0];
+
+  it("applies the best bundle tier and the shipping fee", async () => {
+    await setting("shipping_fee_enabled", true);
+    await setting("shipping_fee_amount", 250);
+    await setting("bundle_tiers", [
+      { min_qty: 2, percent: 5 },
+      { min_qty: 3, percent: 10 },
+    ]);
+    const two = await row((await order(null, 2)).order_id);
+    expect(two).toMatchObject({
+      subtotal: "2000.00",
+      bundle_discount: "100.00",
+      shipping_fee_charged: "250.00",
+      total: "2150.00",
+    });
+    const three = await row((await order(null, 3)).order_id);
+    expect(three).toMatchObject({
+      bundle_discount: "300.00",
+      total: "2950.00",
+    });
+    const one = await row((await order(null, 1)).order_id);
+    expect(one).toMatchObject({ bundle_discount: "0.00", total: "1250.00" });
+  });
+  it("waives shipping at the threshold, measured after the bundle discount", async () => {
+    await setting("free_shipping_threshold", 1900);
+    expect(await row((await order(null, 2)).order_id)).toMatchObject({
+      shipping_fee_charged: "0.00",
+      total: "1900.00",
+    });
+    await setting("free_shipping_threshold", 1901);
+    expect(await row((await order(null, 2)).order_id)).toMatchObject({
+      shipping_fee_charged: "250.00",
+    });
+  });
+  it("applies a coupon to the amount after the bundle discount and records both", async () => {
+    await setting("free_shipping_threshold", 0);
+    await coupon("TEN", "percent", 10);
+    const r = await row((await order("TEN", 2)).order_id);
+    expect(r).toMatchObject({
+      bundle_discount: "100.00",
+      discount_amount: "290.00",
+      total: "1960.00",
+    });
+  });
+  it("does nothing when tiers and threshold are switched off", async () => {
+    await setting("bundle_tiers", []);
+    await setting("free_shipping_threshold", 0);
+    expect(await row((await order(null, 3)).order_id)).toMatchObject({
+      bundle_discount: "0.00",
+      discount_amount: "0.00",
+    });
+  });
+});
+
+describe("survey and benefits", () => {
+  it("allows one answer per order and keeps it private", async () => {
+    const id = (await order()).order_id;
+    await db.query(
+      "insert into public.survey_responses (order_id, source) values ($1,'tiktok')",
+      [id],
+    );
+    await denied(
+      db.query(
+        "insert into public.survey_responses (order_id, source) values ($1,'google')",
+        [id],
+      ),
+    );
+    await denied(
+      db.query(
+        "insert into public.survey_responses (order_id, source) values ($1,'nonsense')",
+        [id],
+      ),
+    );
+    await denied(
+      as(db, "anon", null, () =>
+        db.query("select * from public.survey_responses"),
+      ),
+    );
+  });
+  it("shows benefits publicly and limits them to six", async () => {
+    await db.query(
+      "update public.products set benefits = array['Durable','Easy to clean']",
+    );
+    const r = await as(db, "anon", null, () =>
+      db.query<{ benefits: string[] }>(
+        "select benefits from public.storefront_products",
+      ),
+    );
+    expect(r.rows[0].benefits).toEqual(["Durable", "Easy to clean"]);
+    await denied(
+      db.query(
+        "update public.products set benefits = array['1','2','3','4','5','6','7']",
+      ),
+    );
   });
 });

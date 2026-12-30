@@ -1,5 +1,6 @@
 "use client";
 
+import { withNetworkGuard } from "@/lib/network-guard";
 import { useActionState } from "react";
 import { trackOrderAction, type TrackState } from "../checkout/actions";
 import { formatPkr } from "@/modules/catalog/helpers";
@@ -10,7 +11,7 @@ import {
 
 export function TrackForm() {
   const [state, action, pending] = useActionState<TrackState, FormData>(
-    trackOrderAction,
+    withNetworkGuard(trackOrderAction),
     {},
   );
   const o = state.order;
