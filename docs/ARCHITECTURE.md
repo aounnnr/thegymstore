@@ -41,7 +41,7 @@ Rule: pages call services, services call repositories, only repositories touch t
 ## 4. Two kinds of sign-in
 
 - **Customers:** Supabase Auth (email + password, Google). Row Level Security lets a customer see only their own profile, addresses and orders.
-- **Admin:** no Supabase user. A single password is checked against `ADMIN_PASSWORD_HASH` (scrypt). Success sets an HTTP-only, secure, SameSite cookie containing a signed, expiring token (HMAC with `SESSION_SECRET`). Login is rate-limited per IP and locks out after repeated failures. Every admin page and action verifies the cookie on the server (Next.js middleware plus a check in each action).
+- **Admin:** no Supabase user. A single password is checked against `ADMIN_PASSWORD_HASH` (scrypt). Success sets an HTTP-only, secure, SameSite cookie containing a signed, expiring token (HMAC with `SESSION_SECRET`). Login is rate-limited per IP and locks out after repeated failures. If `ADMIN_TOTP_SECRET` is set, a 6-digit authenticator code is also required (RFC 6238; each code works once). Every admin page and action verifies the cookie on the server (Next.js middleware plus a check in each action).
 - Admin database access uses the **service-role key, server-side only**. Admin tables have RLS enabled with no policies for browser roles, so a leaked public key reads nothing.
 
 ## 5. Data security

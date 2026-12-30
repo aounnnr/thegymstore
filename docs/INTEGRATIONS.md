@@ -37,17 +37,18 @@ Meta Pixel, Conversions API, Google Analytics. UTM parameters are captured on or
 
 Names only. Real values live in a local `.env` (git-ignored) and in Netlify. `.env.example` holds placeholders.
 
-| Variable                                   | Purpose                                         | Needed         |
-| ------------------------------------------ | ----------------------------------------------- | -------------- |
-| `SITE_URL`                                 | Public site address                             | Module 1       |
-| `NEXT_PUBLIC_SUPABASE_URL`                 | Supabase project URL                            | Module 1       |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`            | Publishable key (limited by RLS)                | Module 1       |
-| `SUPABASE_SERVICE_ROLE_KEY`                | Secret key, server only                         | Module 1       |
-| `ADMIN_PASSWORD_HASH`                      | Hash of the admin password                      | Module 1       |
-| `SESSION_SECRET`                           | Signs the admin cookie                          | Module 1       |
-| `GROQ_API_KEY`                             | Groq key                                        | AI module      |
-| `OPENAI_API_KEY`                           | OpenAI key                                      | AI module      |
-| `GROQ_MODEL`, `OPENAI_MODEL`               | Default model names (also editable as settings) | AI module      |
-| `SMTP_*` or `RESEND_API_KEY`, `EMAIL_FROM` | Email service                                   | Email features |
+| Variable                                   | Purpose                                         | Needed              |
+| ------------------------------------------ | ----------------------------------------------- | ------------------- |
+| `SITE_URL`                                 | Public site address                             | Module 1            |
+| `NEXT_PUBLIC_SUPABASE_URL`                 | Supabase project URL                            | Module 1            |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`            | Publishable key (limited by RLS)                | Module 1            |
+| `SUPABASE_SERVICE_ROLE_KEY`                | Secret key, server only                         | Module 1            |
+| `ADMIN_PASSWORD_HASH`                      | Hash of the admin password                      | Module 1            |
+| `ADMIN_TOTP_SECRET`                        | Optional. Turns on authenticator-app 2FA        | `npm run admin:2fa` |
+| `SESSION_SECRET`                           | Signs the admin cookie                          | Module 1            |
+| `GROQ_API_KEY`                             | Groq key                                        | AI module           |
+| `OPENAI_API_KEY`                           | OpenAI key                                      | AI module           |
+| `GROQ_MODEL`, `OPENAI_MODEL`               | Default model names (also editable as settings) | AI module           |
+| `SMTP_*` or `RESEND_API_KEY`, `EMAIL_FROM` | Email service                                   | Email features      |
 
 All development keys were shared in chat, so they must be rotated before go-live (O-7).

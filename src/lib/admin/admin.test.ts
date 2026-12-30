@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { hashPassword, verifyPassword } from "./password";
 import { createSessionToken, verifySessionToken } from "./session";
 import { attemptLogin, LOGIN_MAX_ATTEMPTS, type LoginDeps } from "./login";
+import { base32Decode, codeForStep, generateSecret, stepAt } from "./totp";
 
 const SECRET = "x".repeat(40);
 
@@ -113,5 +114,52 @@ describe("attemptLogin", () => {
     expect(await attemptLogin("a long admin passphrase", "5.5.5.5", d)).toEqual(
       { ok: true },
     );
+  });
+});
+
+describe("attemptLogin with two-step code", () => {
+  const hash = hashPassword("a long admin passphrase");
+  const totpSecret = generateSecret();
+  const good = () => codeForStep(base32Decode(totpSecret)!, stepAt(Date.now()));
+  function deps(): LoginDeps {
+    const hits = new Map<string, number>();
+    return {
+      passwordHash: hash,
+      totpSecret,
+      rateLimit: async (k, _w, max) => {
+        const n = (hits.get(k) ?? 0) + 1;
+        hits.set(k, n);
+        return n <= max;
+      },
+      audit: vi.fn(async () => {}),
+    };
+  }
+  it("needs the right password and a valid code", async () => {
+    const pw = "a long admin passphrase";
+    expect(await attemptLogin(pw, "3.3.3.3", deps(), good())).toEqual({
+      ok: true,
+    });
+    expect(await attemptLogin(pw, "3.3.3.3", deps(), "")).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+    expect(await attemptLogin(pw, "3.3.3.3", deps(), "000000")).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+    expect(await attemptLogin("wrong", "3.3.3.3", deps(), good())).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+  });
+  it("refuses to reuse a code that already worked", async () => {
+    const d = deps();
+    const code = good();
+    expect(
+      await attemptLogin("a long admin passphrase", "4.4.4.4", d, code),
+    ).toEqual({ ok: true });
+    expect(
+      await attemptLogin("a long admin passphrase", "4.4.4.4", d, code),
+    ).toEqual({ ok: false, reason: "invalid" });
   });
 });
