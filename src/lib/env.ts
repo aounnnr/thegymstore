@@ -7,6 +7,7 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(10),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(10),
   ADMIN_PASSWORD_HASH: z.string().optional(),
+  ADMIN_TOTP_SECRET: z.string().optional(),
   SESSION_SECRET: z.string().min(32).optional(),
 });
 
