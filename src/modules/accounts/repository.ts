@@ -179,3 +179,46 @@ export async function getMyOrder(
       .map((h) => ({ to_status: h.to_status, created_at: h.created_at })),
   };
 }
+
+export interface MyReview {
+  id: string;
+  rating: number;
+  body: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+  product_title: string;
+  product_slug: string;
+}
+/** Reviews written for this customer's own orders, with their approval status. */
+export async function listMyReviews(userId: string): Promise<MyReview[]> {
+  const db = serviceClient();
+  const { data: orders, error } = await db
+    .from("orders")
+    .select("id")
+    .eq("user_id", userId);
+  if (error) fail("orders", error);
+  const ids = (orders ?? []).map((o) => o.id as string);
+  if (ids.length === 0) return [];
+  const { data, error: e2 } = await db
+    .from("reviews")
+    .select("id,rating,body,status,created_at,products(title,slug)")
+    .in("order_id", ids)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (e2) fail("reviews", e2);
+  return (data ?? []).map((r) => {
+    const p = (Array.isArray(r.products) ? r.products[0] : r.products) as {
+      title: string;
+      slug: string;
+    } | null;
+    return {
+      id: r.id as string,
+      rating: r.rating as number,
+      body: r.body as string,
+      status: r.status as MyReview["status"],
+      created_at: r.created_at as string,
+      product_title: p?.title ?? "Product",
+      product_slug: p?.slug ?? "",
+    };
+  });
+}

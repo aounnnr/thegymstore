@@ -4,6 +4,8 @@ import { requireCustomer } from "@/lib/customer";
 import {
   listAddresses,
   getProfile,
+  listMyOrders,
+  listMyReviews,
   type Address,
 } from "@/modules/accounts/repository";
 import {
@@ -12,6 +14,14 @@ import {
   saveProfileAction,
 } from "./actions";
 import { logoutAction } from "./auth-actions";
+import { formatPkr } from "@/modules/catalog/helpers";
+import { CUSTOMER_STATUS_LABEL, karachiTime } from "@/modules/orders/labels";
+
+const REVIEW_STATUS = {
+  pending: "Waiting for approval",
+  approved: "Published",
+  rejected: "Not published",
+} as const;
 
 export const metadata = {
   title: "My account",
@@ -64,10 +74,13 @@ function AddressFields({ a }: { a?: Address }) {
 
 export default async function AccountPage() {
   const customer = await requireCustomer("/account");
-  const [profile, addresses] = await Promise.all([
+  const [profile, addresses, orders, reviews] = await Promise.all([
     getProfile(),
     listAddresses(),
+    listMyOrders(customer.id).catch(() => null),
+    listMyReviews(customer.id).catch(() => null),
   ]);
+  const defaultAddress = addresses.find((a) => a.is_default) ?? addresses[0];
   return (
     <main className="mx-auto max-w-2xl space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -80,11 +93,110 @@ export default async function AccountPage() {
         </form>
       </div>
 
-      <p>
-        <Link href="/account/orders" className="underline">
-          My orders
-        </Link>
-      </p>
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold">Recent orders</h2>
+          <Link href="/account/orders" className="text-sm underline">
+            All orders
+          </Link>
+        </div>
+        {orders === null ? (
+          <p role="alert" className="text-sm text-red-600">
+            We could not load your orders right now.
+          </p>
+        ) : orders.length === 0 ? (
+          <p className="text-sm text-neutral-500">
+            No orders yet. Orders you place while logged in appear here.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {orders.slice(0, 3).map((o) => (
+              <li key={o.order_number} className="card text-sm">
+                <Link
+                  href={`/account/orders/${o.order_number}`}
+                  className="font-medium underline"
+                >
+                  {o.order_number}
+                </Link>
+                <span className="ml-2 text-neutral-500">
+                  {karachiTime(o.created_at)}
+                </span>
+                <p>
+                  {CUSTOMER_STATUS_LABEL[o.status] ?? o.status} ·{" "}
+                  {formatPkr(o.total)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Your reviews</h2>
+        {reviews === null ? (
+          <p role="alert" className="text-sm text-red-600">
+            We could not load your reviews right now.
+          </p>
+        ) : reviews.length === 0 ? (
+          <p className="text-sm text-neutral-500">
+            You have not written any reviews yet. After an order is delivered,
+            you can review it on the product page.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {reviews.map((r) => (
+              <li key={r.id} className="card text-sm">
+                <Link
+                  href={`/products/${r.product_slug}`}
+                  className="font-medium underline"
+                >
+                  {r.product_title}
+                </Link>
+                <p>
+                  {"★".repeat(r.rating)}
+                  {"☆".repeat(5 - r.rating)}{" "}
+                  <span className="text-neutral-500">
+                    {REVIEW_STATUS[r.status]}
+                  </span>
+                </p>
+                <p className="whitespace-pre-line text-neutral-700">{r.body}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Your saved preferences</h2>
+        <dl className="card space-y-1 text-sm">
+          <div>
+            <dt className="inline text-neutral-500">Payment method: </dt>
+            <dd className="inline">
+              Cash on delivery (our only payment method, so no card details are
+              ever saved)
+            </dd>
+          </div>
+          <div>
+            <dt className="inline text-neutral-500">Mobile number: </dt>
+            <dd className="inline">{profile?.phone || "Not saved yet"}</dd>
+          </div>
+          <div>
+            <dt className="inline text-neutral-500">Default address: </dt>
+            <dd className="inline">
+              {defaultAddress
+                ? `${defaultAddress.address}, ${defaultAddress.city}`
+                : "Not saved yet"}
+            </dd>
+          </div>
+        </dl>
+        <p className="text-xs text-neutral-500">
+          Your number and default address prefill checkout.{" "}
+          <Link href="/wishlist" className="underline">
+            View saved items
+          </Link>{" "}
+          (kept on this device).
+        </p>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Your details</h2>
