@@ -17,7 +17,7 @@ export default async function LoginPage() {
       </div>
       <div className="card space-y-5">
         <h1>Admin sign in</h1>
-        <LoginForm twoStep={Boolean(process.env.ADMIN_TOTP_SECRET)} />
+        <LoginForm />
       </div>
     </main>
   );

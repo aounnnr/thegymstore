@@ -1,9 +1,7 @@
 import { verifyPassword } from "./password";
-import { verifyTotp } from "./totp";
 
 export const LOGIN_WINDOW_SECONDS = 15 * 60;
 export const LOGIN_MAX_ATTEMPTS = 5;
-export const TOTP_REPLAY_WINDOW_SECONDS = 120;
 
 export type LoginResult =
   | { ok: true }
@@ -14,8 +12,6 @@ export type LoginResult =
 
 export interface LoginDeps {
   passwordHash: string | undefined;
-  /** When set, a valid 6-digit authenticator code is required as well. */
-  totpSecret?: string;
   /** Counts one attempt for this key; resolves true while within the limit. */
   rateLimit: (
     key: string,
@@ -29,7 +25,6 @@ export async function attemptLogin(
   password: string,
   ip: string,
   deps: LoginDeps,
-  code: string = "",
 ): Promise<LoginResult> {
   if (!deps.passwordHash) return { ok: false, reason: "not_configured" };
 
@@ -49,26 +44,7 @@ export async function attemptLogin(
     return { ok: false, reason: "locked" };
   }
 
-  const passwordOk = verifyPassword(password, deps.passwordHash);
-  let ok = passwordOk;
-  if (passwordOk && deps.totpSecret) {
-    const step = verifyTotp(deps.totpSecret, code);
-    ok = step !== null;
-    if (ok) {
-      // A code works once: reusing it (even within its 30 s window) is refused.
-      try {
-        const fresh = await deps.rateLimit(
-          `admin-totp:${step}`,
-          TOTP_REPLAY_WINDOW_SECONDS,
-          1,
-        );
-        if (!fresh) ok = false;
-      } catch {
-        return { ok: false, reason: "unavailable" };
-      }
-    }
-    if (!ok) await deps.audit("admin.login_2fa_failed", { ip }).catch(() => {});
-  }
+  const ok = verifyPassword(password, deps.passwordHash);
   await deps
     .audit(ok ? "admin.login" : "admin.login_failed", { ip })
     .catch(() => {});
